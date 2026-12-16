@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -52,6 +52,12 @@ export const CropRotationPanel: React.FC<CropRotationPanelProps> = ({
   const [previousCropId, setPreviousCropId] = useState<string>(defaultPrevId);
   const [candidateCropId, setCandidateCropId] = useState<string>('arpa');
   const [companionCropId, setCompanionCropId] = useState<string>('domates');
+
+  useEffect(() => {
+    if (profile.previousCropId && crops.some((c) => c.id === profile.previousCropId)) {
+      setPreviousCropId(profile.previousCropId);
+    }
+  }, [profile.previousCropId, crops]);
 
   const previousCrop = useMemo(
     () => crops.find((c) => c.id === previousCropId) ?? crops[0],

@@ -83,3 +83,15 @@ git merge feat/phase-X-modul-adi
   * Performans ve erişilebilirlik iyileştirmeleri (95+ Lighthouse skoru hedefi)
   * API anahtarları, rate-limit ve girdi doğrulama güvenlik kontrolü
   * Örnek senaryo (Demo Tarla) tek tıkla doldurma özelliği ve son dokümantasyon
+
+---
+
+### 🟣 EK FAZ: Kalıcılık, Senkronizasyon ve Raporlama
+
+#### **Faz 7: Veri Kalıcılığı, Çapraz Modül Senkronizasyonu ve Raporlama**
+* **Branch:** `feat/phase-7-persistence-integration`
+* **Hedef:** Modüller arası durum senkronizasyonu, tarayıcı veri kalıcılığı ve dışa aktarılabilir özet rapor.
+* **Çıktılar:**
+  * `WaterFootprintFilter` ve `CropRotationPanel` için profil değişikliği senkronizasyonu
+  * Zod doğrulamalı `localStorage` tarla profili ve tema kalıcılığı (`src/utils/storage.ts`)
+  * `Genel Bakış` sekmesinde hızlı modül yönlendirme kartları ve JSON karar raporu dışa aktarımı

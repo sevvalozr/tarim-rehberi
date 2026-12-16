@@ -12,10 +12,18 @@ import {
   CalendarDays,
   Coins,
   Sparkles,
+  Download,
+  ArrowRight,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
+import {
+  loadSavedProfile,
+  loadSavedTheme,
+  saveProfile,
+  saveTheme,
+} from '@/utils/storage';
 import {
   DashboardLayout,
   EmptyState,
@@ -101,15 +109,22 @@ function getWaterRiskLevel(level: WaterFootprintLevel) {
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
-  const [isDark, setIsDark] = useState<boolean>(false);
-  const [profile, setProfile] = useState<FieldProfile>(DEFAULT_PROFILE);
+  const [isDark, setIsDark] = useState<boolean>(() => loadSavedTheme());
+  const [profile, setProfile] = useState<FieldProfile>(() =>
+    loadSavedProfile(DEFAULT_PROFILE)
+  );
   const [waterFilter, setWaterFilter] = useState<'Tümü' | WaterFootprintLevel>('Tümü');
   const [demoIndex, setDemoIndex] = useState<number>(0);
   const [demoLoadedMessage, setDemoLoadedMessage] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
+    saveTheme(isDark);
   }, [isDark]);
+
+  useEffect(() => {
+    saveProfile(profile);
+  }, [profile]);
 
   const handleLoadDemoProfile = useCallback(() => {
     const nextProfile = DEMO_PROFILES[demoIndex % DEMO_PROFILES.length];
@@ -119,6 +134,37 @@ export const App: React.FC = () => {
       `${nextProfile.city} / ${nextProfile.district} (${nextProfile.areaDecares} da, ${nextProfile.soilType}, pH ${nextProfile.soilPh}) örnek tarla verisi yüklendi.`
     );
   }, [demoIndex]);
+
+  const handleExportReport = useCallback(() => {
+    const compatibleCrops = CROPS.filter(
+      (crop) =>
+        profile.soilPh >= crop.phRange[0] && profile.soilPh <= crop.phRange[1]
+    ).map((crop) => ({
+      id: crop.id,
+      name: crop.name,
+      rotationGroup: crop.rotationGroup,
+      waterFootprint: crop.waterFootprint,
+      waterNeedM3PerDecare: crop.waterNeedM3PerDecare,
+    }));
+
+    const report = {
+      generatedAt: new Date().toISOString(),
+      app: 'TarımRehberi DSS',
+      fieldProfile: profile,
+      phCompatibleCropCount: compatibleCrops.length,
+      compatibleCrops,
+    };
+
+    const blob = new Blob([JSON.stringify(report, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tarla-karar-raporu-${profile.city.toLowerCase()}-${profile.district.toLowerCase()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [profile]);
 
   const navItems: NavItem[] = useMemo(
     () => [
@@ -222,9 +268,54 @@ export const App: React.FC = () => {
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title="Faz 6: Performans, Güvenlik Denetimi ve Canlıya Alım Hazır"
-            message="Tüm formlarda sınır değer doğrulamaları, lazy-load modül yükleme, mobil uyumlu arayüz ve tek tıkla Örnek Tarla Verisi Yükle demo modu aktif."
+            title="Faz 7: Veri Kalıcılığı, Çapraz Modül Senkronizasyonu ve Raporlama Aktif"
+            message="Tarla profiliniz ve tema tercihiniz tarayıcıda güvenle saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır."
           />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+            <div>
+              <h2 className="text-sm font-bold text-stone-900 dark:text-stone-50">
+                Karar Destek Modüllerine Hızlı Erişim &amp; Raporlama
+              </h2>
+              <p className="text-xs text-stone-600 dark:text-stone-400">
+                Aktif tarla profiliniz için analiz modüllerine geçin veya JSON özet raporu indirin.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('climate')}
+                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+              >
+                İklim &amp; Risk
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('rotation')}
+                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+              >
+                Münavebe
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('finance')}
+                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+              >
+                Finans &amp; Sulama
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleExportReport}
+                className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-agro-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-agro-700"
+              >
+                <Download className="h-4 w-4" />
+                Karar Raporu İndir
+              </button>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard

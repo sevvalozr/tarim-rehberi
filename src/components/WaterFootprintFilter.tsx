@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Droplets, ShieldCheck, Sprout, Thermometer, Waves } from 'lucide-react';
 import type { Crop, DroughtToleranceLevel, WaterFootprintLevel } from '@/types/crop';
 import type { WaterSource } from '@/types/field';
@@ -83,6 +83,10 @@ export const WaterFootprintFilter: React.FC<WaterFootprintFilterProps> = ({
   const [selectedMode, setSelectedMode] = useState<IrrigationMode>(() =>
     mapWaterSourceToIrrigationMode(defaultWaterSource)
   );
+
+  useEffect(() => {
+    setSelectedMode(mapWaterSourceToIrrigationMode(defaultWaterSource));
+  }, [defaultWaterSource]);
 
   const countsByMode = useMemo(() => {
     return {

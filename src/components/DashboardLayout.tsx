@@ -80,10 +80,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
           <div className="mt-6 rounded-2xl border border-stone-200 bg-soil-50 p-4 dark:border-stone-800 dark:bg-stone-950/60">
             <p className="text-xs font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
-              Faz 6 • Canlıya Hazır
+              Faz 7 • Tam Entegre DSS
             </p>
             <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-              İklim riski, münavebe, ekim takvimi, finans ve akıllı sulama modülleri aktif.
+              İklim riski, münavebe, takvim, finans, kalıcı depolama ve raporlama aktif.
             </p>
           </div>
         </aside>
