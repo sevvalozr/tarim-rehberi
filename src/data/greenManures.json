@@ -1,0 +1,110 @@
+[
+  {
+    "id": "macar-figi",
+    "name": "Macar Fiği",
+    "family": "Fabaceae",
+    "category": "Azot Bağlayıcı Örtü Bitkisi",
+    "nitrogenGainKgPerDecare": 10,
+    "soilTypes": ["Tınlı", "Killi", "Kireçli"],
+    "phRange": [6.0, 8.0],
+    "waterFootprint": "Düşük",
+    "sowingWindow": "Eylül - Kasım (Güzlük) veya Mart",
+    "incorporationDays": 75,
+    "benefits": [
+      "Havadaki serbest azotu kök yumrucuklarıyla toprağa bağlar",
+      "Anız sonrası kış erozyonunu önler",
+      "Ağır killi ve kireçli toprakların yapısını gevşetir"
+    ],
+    "recommendedAfterEffects": ["Yüksek Tüketici", "Orta Tüketici"]
+  },
+  {
+    "id": "kislik-bakla",
+    "name": "Kışlık Bakla",
+    "family": "Fabaceae",
+    "category": "Derin Köklü Azot Bağlayıcı",
+    "nitrogenGainKgPerDecare": 12,
+    "soilTypes": ["Tınlı", "Killi", "Organik"],
+    "phRange": [6.0, 7.8],
+    "waterFootprint": "Orta",
+    "sowingWindow": "Ekim - Kasım",
+    "incorporationDays": 90,
+    "benefits": [
+      "Yüksek biyokütle ve organik madde kazandırır",
+      "Mısır, domates ve pamuk sonrası azot açığını hızla kapatır",
+      "Kazık kökleriyle sıkışmış alt toprağı havalandırır"
+    ],
+    "recommendedAfterEffects": ["Yüksek Tüketici"]
+  },
+  {
+    "id": "beyaz-hardal",
+    "name": "Beyaz Hardal",
+    "family": "Brassicaceae",
+    "category": "Biyo-Fümigant & Nematod Baskılayıcı",
+    "nitrogenGainKgPerDecare": 3,
+    "soilTypes": ["Kumlu", "Tınlı", "Organik", "Kireçli"],
+    "phRange": [5.5, 7.8],
+    "waterFootprint": "Düşük",
+    "sowingWindow": "Ağustos - Ekim veya Erken İlkbahar",
+    "incorporationDays": 55,
+    "benefits": [
+      "Glukozinolat bileşikleriyle toprak nematodlarını ve fungal hastalıkları baskılar",
+      "Hızlı çimlenerek yabancı ot çıkışını engeller",
+      "Yıkanmaya açık kumlu topraklarda kalan besinleri tutar"
+    ],
+    "recommendedAfterEffects": ["Yüksek Tüketici", "Orta Tüketici"]
+  },
+  {
+    "id": "yonca-ortu",
+    "name": "Yonca (Toprak İyileştirici)",
+    "family": "Fabaceae",
+    "category": "Çok Yıllık Toprak Düzenleyici",
+    "nitrogenGainKgPerDecare": 15,
+    "soilTypes": ["Tınlı", "Kireçli", "Killi"],
+    "phRange": [6.5, 7.8],
+    "waterFootprint": "Orta",
+    "sowingWindow": "Mart - Nisan veya Eylül",
+    "incorporationDays": 120,
+    "benefits": [
+      "Derin kök sistemiyle alt katmanlardaki mineralleri yüzeye taşır",
+      "Toprak organik karbonunu ve su tutma kapasitesini artırır",
+      "Tahıl ve çapa bitkileri öncesi ideal toprak yorgunluğu gidericidir"
+    ],
+    "recommendedAfterEffects": ["Yüksek Tüketici", "Orta Tüketici"]
+  },
+  {
+    "id": "fig-yulaf-karisimi",
+    "name": "Fiğ + Yulaf Karışımı",
+    "family": "Fabaceae + Poaceae",
+    "category": "Dengeli Karbon/Azot Örtü Bitkisi",
+    "nitrogenGainKgPerDecare": 8,
+    "soilTypes": ["Tınlı", "Kumlu", "Killi", "Kireçli", "Organik"],
+    "phRange": [5.8, 8.0],
+    "waterFootprint": "Düşük",
+    "sowingWindow": "Eylül - Kasım",
+    "incorporationDays": 80,
+    "benefits": [
+      "Yulafın saçak kökleri üst toprağı sararken fiğ azot bağlar",
+      "Dengeli C/N oranı sayesinde hızlı parçalanır",
+      "Kurak ve yarı kurak bölgelerde düşük suyla yüksek örtü sağlar"
+    ],
+    "recommendedAfterEffects": ["Yüksek Tüketici", "Orta Tüketici", "Azot Bağlayıcı"]
+  },
+  {
+    "id": "korunga",
+    "name": "Korunga",
+    "family": "Fabaceae",
+    "category": "Kurak & Kireçli Toprak Baklagili",
+    "nitrogenGainKgPerDecare": 9,
+    "soilTypes": ["Kireçli", "Kumlu", "Tınlı"],
+    "phRange": [6.5, 8.4],
+    "waterFootprint": "Düşük",
+    "sowingWindow": "Sonbahar veya Erken İlkbahar",
+    "incorporationDays": 100,
+    "benefits": [
+      "Yüksek pH ve kireçli marjinal topraklarda dahi güçlü gelişir",
+      "Kuru tarım alanlarında nadasa bırakmadan toprağı dinlendirir",
+      "Tozlayıcı böcekleri tarlaya çekerek biyolojik çeşitliliği artırır"
+    ],
+    "recommendedAfterEffects": ["Orta Tüketici", "Yüksek Tüketici"]
+  }
+]

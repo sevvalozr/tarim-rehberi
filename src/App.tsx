@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard,
   MapPinned,
@@ -8,6 +8,7 @@ import {
   Thermometer,
   FlaskConical,
   Sprout,
+  RefreshCw,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
@@ -20,9 +21,14 @@ import {
   FilterPill,
   MetricCard,
   RiskBadge,
+  SkeletonCard,
   StatusAlert,
   type NavItem,
 } from '@/components';
+
+const CropRotationPanel = lazy(() =>
+  import('@/components/CropRotationPanel').then((m) => ({ default: m.CropRotationPanel }))
+);
 
 const CROPS = cropsData as unknown as Crop[];
 
@@ -89,6 +95,13 @@ export const App: React.FC = () => {
         icon: <CloudSunRain className="h-5 w-5" />,
         badge: 'Faz 2',
       },
+      {
+        id: 'rotation',
+        label: 'Münavebe & Komşu',
+        shortLabel: 'Münavebe',
+        icon: <RefreshCw className="h-5 w-5" />,
+        badge: 'Faz 3',
+      },
     ],
     []
   );
@@ -120,8 +133,8 @@ export const App: React.FC = () => {
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title="Faz 2: İklim Riski & Su Ayak İzi Aktif"
-            message="Open-Meteo meteoroloji entegrasyonu (3 saatlik önbellek), don/kuraklık risk skoru motoru ve su ayak izi filtresi aktif. İklim & Risk sekmesinden canlı analiz alabilirsiniz."
+            title="Faz 3: Münavebe, Kardeş Bitki & Yeşil Gübre Aktif"
+            message="3 yıllık akıllı ekim nöbeti planı, aynı familya çakışma uyarısı, kardeş bitki eşleştirici ve toprak yapısına göre yeşil gübre önerici aktif. Münavebe & Komşu sekmesinden planınızı oluşturabilirsiniz."
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -276,6 +289,20 @@ export const App: React.FC = () => {
 
       {activeTab === 'climate' && (
         <ClimateRiskPanel profile={profile} crops={CROPS} />
+      )}
+
+      {activeTab === 'rotation' && (
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          }
+        >
+          <CropRotationPanel profile={profile} crops={CROPS} />
+        </Suspense>
       )}
     </DashboardLayout>
   );

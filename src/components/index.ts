@@ -7,6 +7,7 @@ export { FilterPill } from './FilterPill';
 export { SkeletonCard } from './SkeletonCard';
 export { FieldProfileForm } from './FieldProfileForm';
 export { ClimateRiskPanel } from './ClimateRiskPanel';
+export { CropRotationPanel } from './CropRotationPanel';
 export {
   WaterFootprintFilter,
   filterCropsByIrrigationMode,
