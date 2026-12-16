@@ -9,6 +9,7 @@ export { FieldProfileForm } from './FieldProfileForm';
 export { ClimateRiskPanel } from './ClimateRiskPanel';
 export { CropRotationPanel } from './CropRotationPanel';
 export { CalendarDiseasePanel } from './CalendarDiseasePanel';
+export { FinanceIrrigationPanel } from './FinanceIrrigationPanel';
 export {
   WaterFootprintFilter,
   filterCropsByIrrigationMode,

@@ -10,6 +10,7 @@ import {
   Sprout,
   RefreshCw,
   CalendarDays,
+  Coins,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
@@ -33,6 +34,12 @@ const CropRotationPanel = lazy(() =>
 
 const CalendarDiseasePanel = lazy(() =>
   import('@/components/CalendarDiseasePanel').then((m) => ({ default: m.CalendarDiseasePanel }))
+);
+
+const FinanceIrrigationPanel = lazy(() =>
+  import('@/components/FinanceIrrigationPanel').then((m) => ({
+    default: m.FinanceIrrigationPanel,
+  }))
 );
 
 const CROPS = cropsData as unknown as Crop[];
@@ -114,6 +121,13 @@ export const App: React.FC = () => {
         icon: <CalendarDays className="h-5 w-5" />,
         badge: 'Faz 4',
       },
+      {
+        id: 'finance',
+        label: 'Maliyet & Sulama',
+        shortLabel: 'Finans',
+        icon: <Coins className="h-5 w-5" />,
+        badge: 'Faz 5',
+      },
     ],
     []
   );
@@ -145,8 +159,8 @@ export const App: React.FC = () => {
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title="Faz 4: Dinamik Ekim Takvimi & Hastalık Erken Uyarısı Aktif"
-            message="Haftalık ekim/bakım zaman çizelgesi, beklenmeyen soğuk veya aşırı yağışta otomatik tarih öteleme uyarısı ve meteoroloji tabanlı hastalık/zararlı erken uyarı sistemi hazır. Takvim & Hastalık sekmesinden inceleyebilirsiniz."
+            title="Faz 5: Maliyet/Gelir Simülatörü & Akıllı Sulama Hesaplayıcı Aktif"
+            message="Dekar bazlı girdi maliyeti, başabaş noktası, ürünler arası kârlılık karşılaştırması ve 5 günlük hava tahminli damla sulama su tasarrufu hesaplayıcı hazır. Maliyet & Sulama sekmesinden inceleyebilirsiniz."
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -327,6 +341,19 @@ export const App: React.FC = () => {
           }
         >
           <CalendarDiseasePanel profile={profile} crops={CROPS} />
+        </Suspense>
+      )}
+
+      {activeTab === 'finance' && (
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          }
+        >
+          <FinanceIrrigationPanel profile={profile} crops={CROPS} />
         </Suspense>
       )}
     </DashboardLayout>

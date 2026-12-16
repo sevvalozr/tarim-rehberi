@@ -54,9 +54,9 @@ export const fieldProfileSchema = z.object({
     (val) => (val === '' || val === null || val === undefined ? NaN : Number(val)),
     z
       .number({ invalid_type_error: 'Tarla alanı geçerli bir sayı olmalıdır.' })
-      .refine((n) => Number.isFinite(n), 'Tarla alanı zorunludur.')
       .min(0.5, 'Tarla alanı en az 0.5 dekar olmalıdır.')
       .max(100000, 'Tarla alanı 100.000 dekardan büyük olamaz.')
+      .refine((n) => Number.isFinite(n), 'Tarla alanı zorunludur.')
   ),
   soilType: z.enum(SOIL_TYPES, {
     errorMap: () => ({ message: 'Geçerli bir toprak tipi seçiniz.' }),
@@ -65,9 +65,9 @@ export const fieldProfileSchema = z.object({
     (val) => (val === '' || val === null || val === undefined ? NaN : Number(val)),
     z
       .number({ invalid_type_error: 'Toprak pH değeri sayı olmalıdır.' })
-      .refine((n) => Number.isFinite(n), 'Toprak pH değeri zorunludur.')
       .min(3.5, 'Toprak pH değeri 3.5 altında olamaz.')
       .max(9.5, 'Toprak pH değeri 9.5 üzerinde olamaz.')
+      .refine((n) => Number.isFinite(n), 'Toprak pH değeri zorunludur.')
   ),
   waterSource: z.enum(WATER_SOURCES, {
     errorMap: () => ({ message: 'Geçerli bir su kaynağı seçiniz.' }),
@@ -93,7 +93,11 @@ export function validateFieldProfile(input: unknown): ValidationResult<FieldProf
       success: true,
       data: {
         ...parsed.data,
-        previousCropId: parsed.data.previousCropId || undefined,
+        previousCropId:
+          typeof parsed.data.previousCropId === 'string' &&
+          parsed.data.previousCropId.length > 0
+            ? parsed.data.previousCropId
+            : undefined,
       },
       errors: {},
     };

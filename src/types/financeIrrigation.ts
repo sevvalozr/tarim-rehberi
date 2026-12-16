@@ -1,0 +1,86 @@
+export interface CostBreakdown {
+  seedCostPerDecare: number;
+  fertilizerCostPerDecare: number;
+  pesticideCostPerDecare: number;
+  irrigationCostPerDecare: number;
+  laborCostPerDecare: number;
+}
+
+export interface CropEconomicsPreset {
+  cropId: string;
+  costs: CostBreakdown;
+  expectedYieldKgPerDecare: number;
+  marketPricePerKg: number;
+}
+
+export interface CostShareItem {
+  key: keyof CostBreakdown;
+  label: string;
+  amountPerDecare: number;
+  percent: number;
+}
+
+export type ProfitabilityStatus = 'profitable' | 'marginal' | 'loss';
+
+export interface FinancialSimulationResult {
+  cropId: string;
+  cropName: string;
+  areaDecares: number;
+  totalCostPerDecare: number;
+  totalCostForField: number;
+  grossRevenuePerDecare: number;
+  grossRevenueForField: number;
+  netProfitPerDecare: number;
+  netProfitForField: number;
+  profitMarginPercent: number;
+  breakEvenYieldKgPerDecare: number;
+  breakEvenPricePerKg: number;
+  roiPercent: number;
+  profitabilityStatus: ProfitabilityStatus;
+  costShares: CostShareItem[];
+}
+
+export type CropGrowthStage =
+  | 'emergence'
+  | 'vegetative'
+  | 'flowering'
+  | 'ripening';
+
+export type IrrigationMethod = 'flood' | 'sprinkler' | 'drip';
+
+export interface DailyIrrigationDay {
+  date: string;
+  minTemp: number;
+  maxTemp: number;
+  et0Mm: number;
+  cropEtcMm: number;
+  precipitationMm: number;
+  effectiveRainMm: number;
+  netWaterDeficitMm: number;
+  suitabilityScore: number;
+  recommended: boolean;
+  reason: string;
+}
+
+export interface IrrigationRecommendation {
+  cropId: string;
+  cropName: string;
+  areaDecares: number;
+  growthStage: CropGrowthStage;
+  kcFactor: number;
+  bestDay: DailyIrrigationDay | null;
+  shouldIrrigateNow: boolean;
+  urgencyLevel: 'low' | 'medium' | 'high';
+  summary: string;
+  fiveDayEt0TotalMm: number;
+  fiveDayRainTotalMm: number;
+  fiveDayNetNeedMm: number;
+  fiveDayTraditionalFloodM3: number;
+  fiveDaySmartDripM3: number;
+  fiveDayWaterSavedM3: number;
+  waterSavedPercent: number;
+  seasonTraditionalFloodM3: number;
+  seasonSmartDripM3: number;
+  seasonWaterSavedM3: number;
+  dailyPlan: DailyIrrigationDay[];
+}
