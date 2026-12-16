@@ -13,6 +13,7 @@ import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import {
+  ClimateRiskPanel,
   DashboardLayout,
   EmptyState,
   FieldProfileForm,
@@ -118,9 +119,9 @@ export const App: React.FC = () => {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <StatusAlert
-            variant="info"
-            title="Faz 1 Çekirdek Altyapısı Hazır"
-            message="Tarla profili doğrulama şeması, atomik UI bileşenleri ve genişletilmiş ürün veri katmanı aktif. Meteoroloji ve risk skorlama motoru Faz 2'de bağlanacaktır."
+            variant="success"
+            title="Faz 2: İklim Riski & Su Ayak İzi Aktif"
+            message="Open-Meteo meteoroloji entegrasyonu (3 saatlik önbellek), don/kuraklık risk skoru motoru ve su ayak izi filtresi aktif. İklim & Risk sekmesinden canlı analiz alabilirsiniz."
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -274,14 +275,7 @@ export const App: React.FC = () => {
       )}
 
       {activeTab === 'climate' && (
-        <EmptyState
-          icon={<CloudSunRain className="h-7 w-7" />}
-          badgeText="Faz 2 Modülü"
-          title="İklim ve Risk Analizi Faz 2'de Eklenecek"
-          description="Open-Meteo API entegrasyonu, 3 saatlik önbellekleme, don/kuraklık risk skoru ve su ayak izi optimizasyonu bir sonraki fazda geliştirilecektir."
-          actionLabel="Tarla Profiline Dön"
-          onAction={() => setActiveTab('overview')}
-        />
+        <ClimateRiskPanel profile={profile} crops={CROPS} />
       )}
     </DashboardLayout>
   );

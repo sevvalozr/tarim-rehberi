@@ -6,3 +6,10 @@ export { EmptyState } from './EmptyState';
 export { FilterPill } from './FilterPill';
 export { SkeletonCard } from './SkeletonCard';
 export { FieldProfileForm } from './FieldProfileForm';
+export { ClimateRiskPanel } from './ClimateRiskPanel';
+export {
+  WaterFootprintFilter,
+  filterCropsByIrrigationMode,
+  mapWaterSourceToIrrigationMode,
+  type IrrigationMode,
+} from './WaterFootprintFilter';
