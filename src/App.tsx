@@ -9,6 +9,7 @@ import {
   FlaskConical,
   Sprout,
   RefreshCw,
+  CalendarDays,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
@@ -28,6 +29,10 @@ import {
 
 const CropRotationPanel = lazy(() =>
   import('@/components/CropRotationPanel').then((m) => ({ default: m.CropRotationPanel }))
+);
+
+const CalendarDiseasePanel = lazy(() =>
+  import('@/components/CalendarDiseasePanel').then((m) => ({ default: m.CalendarDiseasePanel }))
 );
 
 const CROPS = cropsData as unknown as Crop[];
@@ -102,6 +107,13 @@ export const App: React.FC = () => {
         icon: <RefreshCw className="h-5 w-5" />,
         badge: 'Faz 3',
       },
+      {
+        id: 'calendar',
+        label: 'Takvim & Hastalık',
+        shortLabel: 'Takvim',
+        icon: <CalendarDays className="h-5 w-5" />,
+        badge: 'Faz 4',
+      },
     ],
     []
   );
@@ -133,8 +145,8 @@ export const App: React.FC = () => {
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title="Faz 3: Münavebe, Kardeş Bitki & Yeşil Gübre Aktif"
-            message="3 yıllık akıllı ekim nöbeti planı, aynı familya çakışma uyarısı, kardeş bitki eşleştirici ve toprak yapısına göre yeşil gübre önerici aktif. Münavebe & Komşu sekmesinden planınızı oluşturabilirsiniz."
+            title="Faz 4: Dinamik Ekim Takvimi & Hastalık Erken Uyarısı Aktif"
+            message="Haftalık ekim/bakım zaman çizelgesi, beklenmeyen soğuk veya aşırı yağışta otomatik tarih öteleme uyarısı ve meteoroloji tabanlı hastalık/zararlı erken uyarı sistemi hazır. Takvim & Hastalık sekmesinden inceleyebilirsiniz."
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -302,6 +314,19 @@ export const App: React.FC = () => {
           }
         >
           <CropRotationPanel profile={profile} crops={CROPS} />
+        </Suspense>
+      )}
+
+      {activeTab === 'calendar' && (
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          }
+        >
+          <CalendarDiseasePanel profile={profile} crops={CROPS} />
         </Suspense>
       )}
     </DashboardLayout>
