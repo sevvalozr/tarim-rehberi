@@ -1,0 +1,290 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  LayoutDashboard,
+  MapPinned,
+  Wheat,
+  CloudSunRain,
+  Droplets,
+  Thermometer,
+  FlaskConical,
+  Sprout,
+} from 'lucide-react';
+import cropsData from '@/data/crops.json';
+import type { Crop, WaterFootprintLevel } from '@/types/crop';
+import type { FieldProfile } from '@/types/field';
+import {
+  DashboardLayout,
+  EmptyState,
+  FieldProfileForm,
+  FilterPill,
+  MetricCard,
+  RiskBadge,
+  StatusAlert,
+  type NavItem,
+} from '@/components';
+
+const CROPS = cropsData as unknown as Crop[];
+
+const DEFAULT_PROFILE: FieldProfile = {
+  city: 'Konya',
+  district: 'Karapınar',
+  latitude: 37.7167,
+  longitude: 33.55,
+  areaDecares: 45,
+  soilType: 'Kireçli',
+  soilPh: 7.4,
+  waterSource: 'Kısıtlı Su',
+  previousCropId: 'bugday',
+};
+
+const WATER_FILTERS: Array<'Tümü' | WaterFootprintLevel> = [
+  'Tümü',
+  'Düşük',
+  'Orta',
+  'Yüksek',
+];
+
+function getWaterRiskLevel(level: WaterFootprintLevel) {
+  if (level === 'Düşük') return 'low' as const;
+  if (level === 'Orta') return 'medium' as const;
+  return 'high' as const;
+}
+
+export const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [isDark, setIsDark] = useState<boolean>(false);
+  const [profile, setProfile] = useState<FieldProfile>(DEFAULT_PROFILE);
+  const [waterFilter, setWaterFilter] = useState<'Tümü' | WaterFootprintLevel>('Tümü');
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  const navItems: NavItem[] = useMemo(
+    () => [
+      {
+        id: 'overview',
+        label: 'Genel Bakış',
+        shortLabel: 'Özet',
+        icon: <LayoutDashboard className="h-5 w-5" />,
+      },
+      {
+        id: 'field',
+        label: 'Tarla Profili',
+        shortLabel: 'Tarla',
+        icon: <MapPinned className="h-5 w-5" />,
+      },
+      {
+        id: 'catalog',
+        label: 'Ürün Veri Seti',
+        shortLabel: 'Ürünler',
+        icon: <Wheat className="h-5 w-5" />,
+        badge: String(CROPS.length),
+      },
+      {
+        id: 'climate',
+        label: 'İklim & Risk',
+        shortLabel: 'İklim',
+        icon: <CloudSunRain className="h-5 w-5" />,
+        badge: 'Faz 2',
+      },
+    ],
+    []
+  );
+
+  const filteredCrops = useMemo(() => {
+    if (waterFilter === 'Tümü') return CROPS;
+    return CROPS.filter((crop) => crop.waterFootprint === waterFilter);
+  }, [waterFilter]);
+
+  const phCompatibleCount = useMemo(
+    () =>
+      CROPS.filter(
+        (crop) =>
+          profile.soilPh >= crop.phRange[0] && profile.soilPh <= crop.phRange[1]
+      ).length,
+    [profile.soilPh]
+  );
+
+  return (
+    <DashboardLayout
+      navItems={navItems}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      isDark={isDark}
+      onToggleTheme={() => setIsDark((prev) => !prev)}
+      headerSubtitle={`${profile.city} / ${profile.district} • ${profile.areaDecares} da • ${profile.soilType} Toprak`}
+    >
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          <StatusAlert
+            variant="info"
+            title="Faz 1 Çekirdek Altyapısı Hazır"
+            message="Tarla profili doğrulama şeması, atomik UI bileşenleri ve genişletilmiş ürün veri katmanı aktif. Meteoroloji ve risk skorlama motoru Faz 2'de bağlanacaktır."
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricCard
+              title="Kayıtlı Tarla Alanı"
+              value={profile.areaDecares}
+              unit="da"
+              subtitle={`${profile.city}, ${profile.district}`}
+              icon={<MapPinned className="h-5 w-5" />}
+            />
+            <MetricCard
+              title="Toprak pH & Yapısı"
+              value={profile.soilPh.toFixed(1)}
+              unit="pH"
+              subtitle={`${profile.soilType} toprak`}
+              icon={<FlaskConical className="h-5 w-5" />}
+              riskLevel={profile.soilPh >= 6.0 && profile.soilPh <= 7.8 ? 'low' : 'medium'}
+              riskLabel={
+                profile.soilPh >= 6.0 && profile.soilPh <= 7.8 ? 'Dengeli pH' : 'Sınır pH'
+              }
+            />
+            <MetricCard
+              title="Su Kaynağı"
+              value={profile.waterSource}
+              subtitle="Mevcut sulama altyapısı"
+              icon={<Droplets className="h-5 w-5" />}
+              riskLevel={
+                profile.waterSource === 'Kısıtlı Su' ||
+                profile.waterSource === 'Yağmura Dayalı (Kuru)'
+                  ? 'medium'
+                  : 'low'
+              }
+              riskLabel={
+                profile.waterSource === 'Kısıtlı Su' ||
+                profile.waterSource === 'Yağmura Dayalı (Kuru)'
+                  ? 'Tasarruf Öncelikli'
+                  : 'Sulama Uygun'
+              }
+            />
+            <MetricCard
+              title="pH Uyumlu Ürün"
+              value={`${phCompatibleCount} / ${CROPS.length}`}
+              subtitle="Katalogdaki uyumlu ürün sayısı"
+              icon={<Sprout className="h-5 w-5" />}
+              riskLevel="low"
+              riskLabel="Veri Hazır"
+            />
+          </div>
+
+          <FieldProfileForm
+            initialProfile={profile}
+            crops={CROPS}
+            onSave={setProfile}
+          />
+        </div>
+      )}
+
+      {activeTab === 'field' && (
+        <FieldProfileForm
+          initialProfile={profile}
+          crops={CROPS}
+          onSave={setProfile}
+        />
+      )}
+
+      {activeTab === 'catalog' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50">
+                Temel Tarım Ürünleri Veri Seti
+              </h2>
+              <p className="text-sm text-stone-600 dark:text-stone-400">
+                Sıcaklık eşikleri, su ayak izi, pH aralığı, münavebe grubu ve kardeş bitkiler.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {WATER_FILTERS.map((filter) => (
+                <FilterPill
+                  key={filter}
+                  label={filter === 'Tümü' ? 'Tümü' : `${filter} Su`}
+                  active={waterFilter === filter}
+                  onClick={() => setWaterFilter(filter)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {filteredCrops.length === 0 ? (
+            <EmptyState
+              icon={<Wheat className="h-7 w-7" />}
+              title="Seçili filtreye uygun ürün bulunamadı"
+              description="Farklı bir su ayak izi filtresi seçerek kataloğu görüntüleyebilirsiniz."
+              actionLabel="Tüm Ürünleri Göster"
+              onAction={() => setWaterFilter('Tümü')}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {filteredCrops.map((crop) => (
+                <article
+                  key={crop.id}
+                  className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-xs font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
+                        {crop.rotationGroup} • {crop.family}
+                      </span>
+                      <h3 className="mt-1 text-base font-bold text-stone-900 dark:text-stone-50">
+                        {crop.name}
+                      </h3>
+                    </div>
+                    <RiskBadge
+                      level={getWaterRiskLevel(crop.waterFootprint)}
+                      label={`${crop.waterFootprint} Su`}
+                      size="sm"
+                    />
+                  </div>
+
+                  <dl className="mt-4 grid grid-cols-2 gap-3 text-xs text-stone-600 dark:text-stone-400">
+                    <div className="flex items-center gap-1.5">
+                      <Thermometer className="h-4 w-4 text-agro-600" />
+                      <span>
+                        Sıcaklık: {crop.minTemp}°C / {crop.maxTemp}°C
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <FlaskConical className="h-4 w-4 text-agro-600" />
+                      <span>
+                        pH: {crop.phRange[0]} - {crop.phRange[1]}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Droplets className="h-4 w-4 text-agro-600" />
+                      <span>{crop.waterNeedM3PerDecare} m³/da</span>
+                    </div>
+                    <div>
+                      <span>Dönem: {crop.sowingSeason}</span>
+                    </div>
+                  </dl>
+
+                  <p className="mt-3 text-xs text-stone-600 dark:text-stone-400">
+                    <strong className="text-stone-800 dark:text-stone-200">Kardeş Bitkiler:</strong>{' '}
+                    {crop.companionPlants.join(', ')}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'climate' && (
+        <EmptyState
+          icon={<CloudSunRain className="h-7 w-7" />}
+          badgeText="Faz 2 Modülü"
+          title="İklim ve Risk Analizi Faz 2'de Eklenecek"
+          description="Open-Meteo API entegrasyonu, 3 saatlik önbellekleme, don/kuraklık risk skoru ve su ayak izi optimizasyonu bir sonraki fazda geliştirilecektir."
+          actionLabel="Tarla Profiline Dön"
+          onAction={() => setActiveTab('overview')}
+        />
+      )}
+    </DashboardLayout>
+  );
+};
+
+export default App;

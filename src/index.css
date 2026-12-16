@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Mobilde çiftçilerin rahat dokunabilmesi için minimum dokunma hedefi yardımcısı */
+  button,
+  [role='button'],
+  input,
+  select {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-agro-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-950;
+  }
+}
