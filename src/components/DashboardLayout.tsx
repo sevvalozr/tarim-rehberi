@@ -16,6 +16,7 @@ interface DashboardLayoutProps {
   isDark: boolean;
   onToggleTheme: () => void;
   headerSubtitle?: string;
+  headerActions?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -26,12 +27,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   isDark,
   onToggleTheme,
   headerSubtitle = 'Mikro-İklim & Toprak Uyumlu Karar Destek Sistemi',
+  headerActions,
   children,
 }) => {
-  const mobileItems = navItems.slice(0, 4);
-
   return (
-    <div className="min-h-screen bg-soil-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+    <div className="min-h-screen overflow-x-hidden bg-soil-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <div className="flex min-h-screen">
         {/* Masaüstü Sol Menü */}
         <aside className="hidden w-72 shrink-0 flex-col border-r border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900 md:flex">
@@ -79,11 +79,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </nav>
 
           <div className="mt-6 rounded-2xl border border-stone-200 bg-soil-50 p-4 dark:border-stone-800 dark:bg-stone-950/60">
-            <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-              Faz 1 • Çekirdek Şablon
+            <p className="text-xs font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
+              Faz 6 • Canlıya Hazır
             </p>
             <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-              Tarla profili doğrulama, modern arayüz ve statik ürün veri katmanı aktif.
+              İklim riski, münavebe, ekim takvimi, finans ve akıllı sulama modülleri aktif.
             </p>
           </div>
         </aside>
@@ -105,14 +105,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={isDark ? 'Açık temaya geç' : 'Koyu temaya geç'}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
-            >
-              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              {headerActions}
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={isDark ? 'Açık temaya geç' : 'Koyu temaya geç'}
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+              >
+                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </button>
+            </div>
           </header>
 
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
@@ -121,12 +124,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
       </div>
 
-      {/* Mobil Alt Navigasyon */}
+      {/* Mobil Alt Navigasyon (360px-430px tüm sekmelere yatay kaydırmasız erişim) */}
       <nav
         aria-label="Mobil alt menü"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-stone-200 bg-white/95 px-2 py-1 backdrop-blur dark:border-stone-800 dark:bg-stone-900/95 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-1 overflow-x-auto border-t border-stone-200 bg-white/95 px-2 py-1 backdrop-blur dark:border-stone-800 dark:bg-stone-900/95 md:hidden"
       >
-        {mobileItems.map((item) => {
+        {navItems.map((item) => {
           const isActive = item.id === activeTab;
           return (
             <button
@@ -134,9 +137,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               type="button"
               onClick={() => onTabChange(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors ${
+              className={`flex min-h-[48px] min-w-[68px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
                 isActive
-                  ? 'text-agro-700 dark:text-agro-400'
+                  ? 'bg-agro-50 text-agro-700 dark:bg-agro-900/40 dark:text-agro-400'
                   : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
               }`}
             >

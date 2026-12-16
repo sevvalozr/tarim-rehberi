@@ -33,7 +33,7 @@ describe('validateFieldProfile', () => {
     const result = validateFieldProfile({
       city: 'A',
       district: 'Karapınar',
-      areaDecares: 0,
+      areaDecares: -15,
       soilType: 'Kireçli',
       soilPh: 11,
       waterSource: 'Kısıtlı Su',
@@ -43,6 +43,38 @@ describe('validateFieldProfile', () => {
     expect(result.errors.city).toBeDefined();
     expect(result.errors.areaDecares).toBeDefined();
     expect(result.errors.soilPh).toBeDefined();
+  });
+
+  it('Türkiye koordinat sınırları ve alt/üst pH limitlerini denetler', () => {
+    const outOfBounds = validateFieldProfile({
+      city: 'Konya',
+      district: 'Karapınar',
+      latitude: 30.0,
+      longitude: 50.0,
+      areaDecares: 0.4,
+      soilType: 'Kireçli',
+      soilPh: 3.4,
+      waterSource: 'Kısıtlı Su',
+    });
+
+    expect(outOfBounds.success).toBe(false);
+    expect(outOfBounds.errors.latitude).toBeDefined();
+    expect(outOfBounds.errors.longitude).toBeDefined();
+    expect(outOfBounds.errors.areaDecares).toBeDefined();
+    expect(outOfBounds.errors.soilPh).toBeDefined();
+
+    const validBoundary = validateFieldProfile({
+      city: 'Konya',
+      district: 'Karapınar',
+      latitude: 35.5,
+      longitude: 45.0,
+      areaDecares: 0.5,
+      soilType: 'Tınlı',
+      soilPh: 3.5,
+      waterSource: 'Damla Sulama',
+    });
+
+    expect(validBoundary.success).toBe(true);
   });
 });
 

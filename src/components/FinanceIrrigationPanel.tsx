@@ -175,7 +175,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
     const parsed = Number(raw);
     setCosts((prev) => ({
       ...prev,
-      [key]: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0,
+      [key]: Number.isFinite(parsed) && parsed >= 0 ? Math.min(1_000_000, parsed) : 0,
     }));
   };
 

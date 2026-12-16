@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MapPin, Droplets, Ruler, FlaskConical, Save, RotateCcw } from 'lucide-react';
 import { SOIL_TYPES, WATER_SOURCES, type FieldProfile } from '@/types/field';
 import type { Crop } from '@/types/crop';
@@ -45,6 +45,11 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
   const [form, setForm] = useState<FormState>(() => toFormState(initialProfile));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setForm(toFormState(initialProfile));
+    setErrors({});
+  }, [initialProfile]);
 
   const handleChange = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [field]: value }));

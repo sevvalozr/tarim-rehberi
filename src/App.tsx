@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard,
   MapPinned,
@@ -11,12 +11,12 @@ import {
   RefreshCw,
   CalendarDays,
   Coins,
+  Sparkles,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import {
-  ClimateRiskPanel,
   DashboardLayout,
   EmptyState,
   FieldProfileForm,
@@ -27,6 +27,10 @@ import {
   StatusAlert,
   type NavItem,
 } from '@/components';
+
+const ClimateRiskPanel = lazy(() =>
+  import('@/components/ClimateRiskPanel').then((m) => ({ default: m.ClimateRiskPanel }))
+);
 
 const CropRotationPanel = lazy(() =>
   import('@/components/CropRotationPanel').then((m) => ({ default: m.CropRotationPanel }))
@@ -56,6 +60,32 @@ const DEFAULT_PROFILE: FieldProfile = {
   previousCropId: 'bugday',
 };
 
+const DEMO_PROFILES: FieldProfile[] = [
+  {
+    city: 'Adana',
+    district: 'Seyhan',
+    latitude: 36.9914,
+    longitude: 35.3308,
+    areaDecares: 120,
+    soilType: 'Killi',
+    soilPh: 7.1,
+    waterSource: 'Damla Sulama',
+    previousCropId: 'bugday',
+  },
+  {
+    city: 'Manisa',
+    district: 'Salihli',
+    latitude: 38.4833,
+    longitude: 28.1333,
+    areaDecares: 80,
+    soilType: 'Tınlı',
+    soilPh: 6.8,
+    waterSource: 'Kanal / Gölet',
+    previousCropId: 'misir',
+  },
+  DEFAULT_PROFILE,
+];
+
 const WATER_FILTERS: Array<'Tümü' | WaterFootprintLevel> = [
   'Tümü',
   'Düşük',
@@ -74,10 +104,21 @@ export const App: React.FC = () => {
   const [isDark, setIsDark] = useState<boolean>(false);
   const [profile, setProfile] = useState<FieldProfile>(DEFAULT_PROFILE);
   const [waterFilter, setWaterFilter] = useState<'Tümü' | WaterFootprintLevel>('Tümü');
+  const [demoIndex, setDemoIndex] = useState<number>(0);
+  const [demoLoadedMessage, setDemoLoadedMessage] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
+
+  const handleLoadDemoProfile = useCallback(() => {
+    const nextProfile = DEMO_PROFILES[demoIndex % DEMO_PROFILES.length];
+    setProfile(nextProfile);
+    setDemoIndex((prev) => (prev + 1) % DEMO_PROFILES.length);
+    setDemoLoadedMessage(
+      `${nextProfile.city} / ${nextProfile.district} (${nextProfile.areaDecares} da, ${nextProfile.soilType}, pH ${nextProfile.soilPh}) örnek tarla verisi yüklendi.`
+    );
+  }, [demoIndex]);
 
   const navItems: NavItem[] = useMemo(
     () => [
@@ -154,13 +195,35 @@ export const App: React.FC = () => {
       isDark={isDark}
       onToggleTheme={() => setIsDark((prev) => !prev)}
       headerSubtitle={`${profile.city} / ${profile.district} • ${profile.areaDecares} da • ${profile.soilType} Toprak`}
+      headerActions={
+        <button
+          type="button"
+          onClick={handleLoadDemoProfile}
+          className="flex min-h-[44px] items-center gap-2 rounded-xl border border-agro-200 bg-agro-50 px-3 py-2 text-xs font-semibold text-agro-800 transition-colors hover:bg-agro-100 dark:border-agro-800 dark:bg-agro-900/40 dark:text-agro-300 dark:hover:bg-agro-900/70 sm:px-3.5 sm:text-sm"
+        >
+          <Sparkles className="h-4 w-4 shrink-0" />
+          <span className="hidden sm:inline">Örnek Tarla Verisi Yükle</span>
+          <span className="sm:hidden">Demo Yükle</span>
+        </button>
+      }
     >
+      {demoLoadedMessage && (
+        <div className="mb-4">
+          <StatusAlert
+            variant="info"
+            title="Hızlı Demo Modu Aktif"
+            message={demoLoadedMessage}
+            onDismiss={() => setDemoLoadedMessage(null)}
+          />
+        </div>
+      )}
+
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title="Faz 5: Maliyet/Gelir Simülatörü & Akıllı Sulama Hesaplayıcı Aktif"
-            message="Dekar bazlı girdi maliyeti, başabaş noktası, ürünler arası kârlılık karşılaştırması ve 5 günlük hava tahminli damla sulama su tasarrufu hesaplayıcı hazır. Maliyet & Sulama sekmesinden inceleyebilirsiniz."
+            title="Faz 6: Performans, Güvenlik Denetimi ve Canlıya Alım Hazır"
+            message="Tüm formlarda sınır değer doğrulamaları, lazy-load modül yükleme, mobil uyumlu arayüz ve tek tıkla Örnek Tarla Verisi Yükle demo modu aktif."
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -314,7 +377,16 @@ export const App: React.FC = () => {
       )}
 
       {activeTab === 'climate' && (
-        <ClimateRiskPanel profile={profile} crops={CROPS} />
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          }
+        >
+          <ClimateRiskPanel profile={profile} crops={CROPS} />
+        </Suspense>
       )}
 
       {activeTab === 'rotation' && (
