@@ -67,6 +67,19 @@ describe('storage helpers', () => {
     expect(loadSavedProfile(FALLBACK_PROFILE)).toEqual(FALLBACK_PROFILE);
   });
 
+  it('depolama erişimi engelliyse çökmeden varsayılana döner', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new Error('SecurityError');
+      },
+    });
+
+    expect(loadSavedProfile(FALLBACK_PROFILE)).toEqual(FALLBACK_PROFILE);
+    expect(loadSavedTheme()).toBe(false);
+    expect(() => saveProfile(FALLBACK_PROFILE)).not.toThrow();
+    expect(() => saveTheme(true)).not.toThrow();
+  });
+
   it('tema tercihini kaydeder ve okur', () => {
     expect(loadSavedTheme()).toBe(false);
     saveTheme(true);

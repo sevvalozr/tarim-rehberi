@@ -3,14 +3,19 @@ import { Droplets, ShieldCheck, Sprout, Thermometer, Waves } from 'lucide-react'
 import type { Crop, DroughtToleranceLevel, WaterFootprintLevel } from '@/types/crop';
 import type { WaterSource } from '@/types/field';
 import {
+  filterCropsByIrrigationMode,
+  mapWaterSourceToIrrigationMode,
+  type IrrigationMode,
+} from '@/utils/waterFilter';
+
+export { filterCropsByIrrigationMode, mapWaterSourceToIrrigationMode, type IrrigationMode };
+import {
   evaluateCropClimateCompatibility,
   type WeatherForecastData,
 } from '@/services/weatherService';
 import { EmptyState } from './EmptyState';
 import { FilterPill } from './FilterPill';
 import { RiskBadge, type RiskLevel } from './RiskBadge';
-
-export type IrrigationMode = 'Tümü' | 'Kısıtlı Su' | 'Kuru Tarım' | 'Damla Sulama';
 
 const IRRIGATION_MODES: IrrigationMode[] = [
   'Tümü',
@@ -23,36 +28,6 @@ interface WaterFootprintFilterProps {
   crops: Crop[];
   defaultWaterSource?: WaterSource;
   weather?: WeatherForecastData | null;
-}
-
-export function mapWaterSourceToIrrigationMode(waterSource?: WaterSource): IrrigationMode {
-  if (waterSource === 'Kısıtlı Su') return 'Kısıtlı Su';
-  if (waterSource === 'Yağmura Dayalı (Kuru)') return 'Kuru Tarım';
-  if (waterSource === 'Damla Sulama') return 'Damla Sulama';
-  return 'Tümü';
-}
-
-export function filterCropsByIrrigationMode(crops: Crop[], mode: IrrigationMode): Crop[] {
-  if (mode === 'Tümü') return crops;
-
-  if (mode === 'Kuru Tarım') {
-    return crops.filter(
-      (crop) =>
-        crop.waterFootprint === 'Düşük' &&
-        (crop.droughtTolerance === 'Yüksek' || crop.droughtTolerance === 'Orta-Yüksek')
-    );
-  }
-
-  if (mode === 'Kısıtlı Su') {
-    return crops.filter(
-      (crop) =>
-        crop.waterFootprint !== 'Yüksek' &&
-        crop.droughtTolerance !== 'Düşük'
-    );
-  }
-
-  // Damla Sulama: düşük ve orta su tüketenler ile kontrollü sulamaya uygun ürünler
-  return crops.filter((crop) => crop.waterNeedM3PerDecare <= 550);
 }
 
 function getWaterRiskLevel(level: WaterFootprintLevel): RiskLevel {

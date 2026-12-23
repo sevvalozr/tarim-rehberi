@@ -24,6 +24,7 @@ import {
   saveProfile,
   saveTheme,
 } from '@/utils/storage';
+import { buildDecisionReport, buildReportFileName } from '@/utils/report';
 import {
   DashboardLayout,
   EmptyState,
@@ -101,6 +102,15 @@ const WATER_FILTERS: Array<'Tümü' | WaterFootprintLevel> = [
   'Yüksek',
 ];
 
+const MODULE_DESCRIPTIONS: Record<string, string> = {
+  field: 'Konum, toprak ve su bilgilerini düzenle',
+  catalog: 'Ürünleri su ihtiyacına göre incele',
+  climate: 'Don, kuraklık ve su ayak izi',
+  rotation: 'Ekim nöbeti, kardeş bitki, yeşil gübre',
+  calendar: 'Ekim/bakım takvimi ve hastalık uyarısı',
+  finance: 'Kârlılık ve sulama planı',
+};
+
 function getWaterRiskLevel(level: WaterFootprintLevel) {
   if (level === 'Düşük') return 'low' as const;
   if (level === 'Orta') return 'medium' as const;
@@ -136,24 +146,7 @@ export const App: React.FC = () => {
   }, [demoIndex]);
 
   const handleExportReport = useCallback(() => {
-    const compatibleCrops = CROPS.filter(
-      (crop) =>
-        profile.soilPh >= crop.phRange[0] && profile.soilPh <= crop.phRange[1]
-    ).map((crop) => ({
-      id: crop.id,
-      name: crop.name,
-      rotationGroup: crop.rotationGroup,
-      waterFootprint: crop.waterFootprint,
-      waterNeedM3PerDecare: crop.waterNeedM3PerDecare,
-    }));
-
-    const report = {
-      generatedAt: new Date().toISOString(),
-      app: 'TarımRehberi DSS',
-      fieldProfile: profile,
-      phCompatibleCropCount: compatibleCrops.length,
-      compatibleCrops,
-    };
+    const report = buildDecisionReport(profile, CROPS);
 
     const blob = new Blob([JSON.stringify(report, null, 2)], {
       type: 'application/json;charset=utf-8',
@@ -161,7 +154,7 @@ export const App: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `tarla-karar-raporu-${profile.city.toLowerCase()}-${profile.district.toLowerCase()}.json`;
+    link.download = buildReportFileName(profile);
     link.click();
     URL.revokeObjectURL(url);
   }, [profile]);
@@ -272,50 +265,47 @@ export const App: React.FC = () => {
             message="Tarla profiliniz ve tema tercihiniz tarayıcıda güvenle saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır."
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
-            <div>
-              <h2 className="text-sm font-bold text-stone-900 dark:text-stone-50">
-                Karar Destek Modüllerine Hızlı Erişim &amp; Raporlama
-              </h2>
-              <p className="text-xs text-stone-600 dark:text-stone-400">
-                Aktif tarla profiliniz için analiz modüllerine geçin veya JSON özet raporu indirin.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('climate')}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
-              >
-                İklim &amp; Risk
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('rotation')}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
-              >
-                Münavebe
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('finance')}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
-              >
-                Finans &amp; Sulama
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+          <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-stone-900 dark:text-stone-50">
+                  Karar Destek Modüllerine Hızlı Erişim &amp; Raporlama
+                </h2>
+                <p className="text-xs text-stone-600 dark:text-stone-400">
+                  Aktif tarla profiliniz için analiz modüllerine geçin veya JSON özet raporu indirin.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={handleExportReport}
                 className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-agro-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-agro-700"
               >
                 <Download className="h-4 w-4" />
-                Karar Raporu İndir
+                Karar Raporu İndir (JSON)
               </button>
             </div>
-          </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {navItems
+                .filter((item) => item.id !== 'overview')
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className="flex min-h-[44px] items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-left text-stone-700 transition-colors hover:border-agro-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:border-agro-500"
+                  >
+                    <span className="shrink-0 text-agro-700 dark:text-agro-400">{item.icon}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">{item.label}</span>
+                      <span className="block text-xs text-stone-600 dark:text-stone-400">
+                        {MODULE_DESCRIPTIONS[item.id]}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </button>
+                ))}
+            </div>
+          </section>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard

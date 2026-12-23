@@ -54,10 +54,8 @@ export const CropRotationPanel: React.FC<CropRotationPanelProps> = ({
   const [companionCropId, setCompanionCropId] = useState<string>('domates');
 
   useEffect(() => {
-    if (profile.previousCropId && crops.some((c) => c.id === profile.previousCropId)) {
-      setPreviousCropId(profile.previousCropId);
-    }
-  }, [profile.previousCropId, crops]);
+    setPreviousCropId(defaultPrevId);
+  }, [defaultPrevId]);
 
   const previousCrop = useMemo(
     () => crops.find((c) => c.id === previousCropId) ?? crops[0],

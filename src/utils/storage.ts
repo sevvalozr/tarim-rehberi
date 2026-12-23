@@ -6,10 +6,6 @@ export const THEME_STORAGE_KEY = 'tarim_rehberi_theme_v1';
 
 /** Tarla profilini tarayıcı depolamasından okur ve Zod şeması ile doğrular. */
 export function loadSavedProfile(fallback: FieldProfile): FieldProfile {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return fallback;
-  }
-
   try {
     const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
     if (!raw) return fallback;
@@ -27,8 +23,6 @@ export function loadSavedProfile(fallback: FieldProfile): FieldProfile {
 
 /** Doğrulanmış tarla profilini tarayıcı depolamasına kaydeder. */
 export function saveProfile(profile: FieldProfile): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-
   try {
     window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
   } catch {
@@ -38,8 +32,6 @@ export function saveProfile(profile: FieldProfile): void {
 
 /** Tema tercihini tarayıcı depolamasından okur. */
 export function loadSavedTheme(): boolean {
-  if (typeof window === 'undefined' || !window.localStorage) return false;
-
   try {
     return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
   } catch {
@@ -49,8 +41,6 @@ export function loadSavedTheme(): boolean {
 
 /** Tema tercihini tarayıcı depolamasına kaydeder. */
 export function saveTheme(isDark: boolean): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
   } catch {
