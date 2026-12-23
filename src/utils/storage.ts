@@ -4,6 +4,25 @@ import { validateFieldProfile } from './validation';
 export const PROFILE_STORAGE_KEY = 'tarim_rehberi_field_profile_v1';
 export const THEME_STORAGE_KEY = 'tarim_rehberi_theme_v1';
 
+export const GUEST_STORAGE_KEY = 'tarim_rehberi_guest_v1';
+
+/** Kullanıcı daha önce misafir olarak devam etmeyi seçti mi? */
+export function loadGuestChoice(): boolean {
+  try {
+    return window.localStorage.getItem(GUEST_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveGuestChoice(): void {
+  try {
+    window.localStorage.setItem(GUEST_STORAGE_KEY, '1');
+  } catch {
+    // Depolama erişim hatalarını yoksay
+  }
+}
+
 /** Tarla profilini tarayıcı depolamasından okur ve Zod şeması ile doğrular. */
 export function loadSavedProfile(fallback: FieldProfile): FieldProfile {
   try {
