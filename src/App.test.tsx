@@ -2,31 +2,24 @@
 import './test/dom';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { getActiveField, type FieldBook } from './utils/fieldBook';
-import { FIELDS_STORAGE_KEY, saveGuestChoice } from './utils/storage';
-
-vi.mock('@/services/supabaseClient', () => ({
-  isSupabaseConfigured: false,
-  getSupabase: () => Promise.reject(new Error('yok')),
-}));
+import { FIELDS_STORAGE_KEY } from './utils/storage';
 
 const savedBook = (): FieldBook => JSON.parse(window.localStorage.getItem(FIELDS_STORAGE_KEY)!);
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
 
 describe('App', () => {
-  beforeEach(() => saveGuestChoice());
-
-  it('ilk açılışta giriş penceresini gösterir, misafir seçimini hatırlar', async () => {
-    window.localStorage.clear();
+  it('kayıtlı tarla ve temayı yeniden açılışta korur', async () => {
     const view = render(<App />);
-    await userEvent.click(await screen.findByRole('button', { name: /Misafir/ }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-
+    await userEvent.click(button('Koyu temaya geç'));
+    await userEvent.click(button('Yeni Tarla'));
     view.unmount();
+
     render(<App />);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(button('Açık temaya geç')).toBeTruthy();
+    expect(screen.getByText(/Tarla 2: Konya/)).toBeTruthy();
   });
 
   it('tarla ekler, adlandırır, düzenler ve siler', async () => {

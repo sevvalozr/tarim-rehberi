@@ -14,19 +14,16 @@ import {
   Sparkles,
   Download,
   ArrowRight,
-  LogIn,
-  LogOut,
   Printer,
-  UserRound,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import {
-  loadGuestChoice,
   loadSavedBook,
   loadSavedTheme,
-  saveGuestChoice,
+  saveBook,
+  saveTheme,
 } from '@/utils/storage';
 import {
   addField,
@@ -36,8 +33,6 @@ import {
   updateActiveProfile,
   type FieldBook,
 } from '@/utils/fieldBook';
-import { useAuth } from '@/hooks/useAuth';
-import { useSettingsSync } from '@/hooks/useSettingsSync';
 import { buildDecisionReport, buildReportFileName } from '@/utils/report';
 import {
   DashboardLayout,
@@ -68,14 +63,6 @@ const FinanceIrrigationPanel = lazy(() =>
   import('@/components/FinanceIrrigationPanel').then((m) => ({
     default: m.FinanceIrrigationPanel,
   }))
-);
-
-const AuthModal = lazy(() =>
-  import('@/components/AuthModal').then((m) => ({ default: m.AuthModal }))
-);
-
-const AccountModal = lazy(() =>
-  import('@/components/AccountModal').then((m) => ({ default: m.AccountModal }))
 );
 
 const PrivacyModal = lazy(() =>
@@ -142,7 +129,7 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   finance: 'Kârlılık ve sulama planı',
 };
 
-const AUTH_BUTTON =
+const SECONDARY_BUTTON =
   'flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700 sm:text-sm';
 
 function getWaterRiskLevel(level: WaterFootprintLevel) {
@@ -163,33 +150,15 @@ export const App: React.FC = () => {
   const [demoIndex, setDemoIndex] = useState<number>(0);
   const [demoLoadedMessage, setDemoLoadedMessage] = useState<string | null>(null);
 
-  const [authOpen, setAuthOpen] = useState<boolean>(() => !loadGuestChoice());
-  const [signingOut, setSigningOut] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const { user, ready, recovery, endRecovery, signOut, deleteAccount } = useAuth();
-  const sync = useSettingsSync({
-    userId: user?.id ?? null,
-    book,
-    isDark,
-    setBook,
-    setIsDark,
-    fallback: DEFAULT_PROFILE,
-  });
+
+  useEffect(() => saveBook(book), [book]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
+    saveTheme(isDark);
   }, [isDark]);
-
-  useEffect(() => {
-    if (user) setAuthOpen(false);
-  }, [user]);
-
-  const handleContinueAsGuest = useCallback(() => {
-    saveGuestChoice();
-    setAuthOpen(false);
-  }, []);
 
   const closeDemo = useCallback(() => {
     setDemoProfile(null);
@@ -210,25 +179,7 @@ export const App: React.FC = () => {
     setActiveTab('field');
   }, [closeDemo]);
 
-  const handleDeleteAccount = async () => {
-    await sync.flush();
-    await deleteAccount();
-    setAccountOpen(false);
-    closeDemo();
-  };
-
   const finishPrinting = useCallback(() => setPrinting(false), []);
-
-  const handleSignOut = async () => {
-    setSigningOut(true);
-    try {
-      await sync.flush();
-      await signOut();
-      closeDemo();
-    } finally {
-      setSigningOut(false);
-    }
-  };
 
   const handleLoadDemoProfile = useCallback(() => {
     const nextProfile = DEMO_PROFILES[demoIndex % DEMO_PROFILES.length];
@@ -325,7 +276,6 @@ export const App: React.FC = () => {
       onToggleTheme={() => setIsDark((prev) => !prev)}
       headerSubtitle={`${demoProfile ? 'Örnek Tarla' : activeField.name}: ${profile.city} / ${profile.district} • ${profile.areaDecares} da • ${profile.soilType} Toprak`}
       headerActions={
-        <>
         <button
           type="button"
           onClick={handleLoadDemoProfile}
@@ -333,51 +283,11 @@ export const App: React.FC = () => {
         >
           <Sparkles className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">Örnek Tarla Verisi Yükle</span>
-          <span className={user ? 'sr-only sm:hidden' : 'sm:hidden'}>Demo Yükle</span>
+          <span className="sm:hidden">Demo Yükle</span>
         </button>
-        {user ? (
-          <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAccountOpen(true)}
-              className="flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-xl px-1 text-xs font-semibold text-stone-700 underline-offset-2 hover:underline dark:text-stone-200"
-              title={`Hesabım: ${user.email}`}
-            >
-              <UserRound className="h-4 w-4 shrink-0" />
-              <span className="max-w-[9rem] truncate">{user.fullName || user.email}</span>
-            </button>
-            <button type="button" onClick={handleSignOut} disabled={signingOut} className={AUTH_BUTTON}>
-              <LogOut className="h-4 w-4 shrink-0" />
-              Çıkış Yap
-            </button>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setAuthOpen(true)} className={AUTH_BUTTON}>
-            <LogIn className="h-4 w-4 shrink-0" />
-            Giriş Yap
-          </button>
-        )}
-        </>
       }
     >
       <Suspense fallback={null}>
-        {recovery ? (
-          <AuthModal key="recovery" recovery onClose={endRecovery} onShowPrivacy={() => setPrivacyOpen(true)} />
-        ) : (
-          ready &&
-          !user &&
-          authOpen && (
-            <AuthModal onClose={handleContinueAsGuest} onShowPrivacy={() => setPrivacyOpen(true)} />
-          )
-        )}
-        {user && accountOpen && (
-          <AccountModal
-            user={user}
-            onClose={() => setAccountOpen(false)}
-            onDelete={handleDeleteAccount}
-            onShowPrivacy={() => setPrivacyOpen(true)}
-          />
-        )}
         {privacyOpen && <PrivacyModal onClose={() => setPrivacyOpen(false)} />}
         {printing && (
           <PrintReport
@@ -388,29 +298,6 @@ export const App: React.FC = () => {
           />
         )}
       </Suspense>
-
-      {(sync.status === 'load-error' || sync.status === 'save-error') && (
-        <div className="mb-4 space-y-2">
-          <StatusAlert
-            variant="error"
-            title="Bulut senkronizasyonu başarısız"
-            message={
-              sync.status === 'load-error'
-                ? 'Kayıtlı profiliniz alınamadı. Bu durumda yaptığınız değişiklikler kaydedilmez.'
-                : 'Son değişiklikleriniz veritabanına kaydedilemedi.'
-            }
-          />
-          <button type="button" onClick={sync.retry} className={AUTH_BUTTON}>
-            Tekrar Dene
-          </button>
-        </div>
-      )}
-
-      {sync.status === 'loading' && (
-        <p role="status" className="mb-4 text-sm text-stone-600 dark:text-stone-400">
-          Kayıtlı profiliniz yükleniyor...
-        </p>
-      )}
 
       {demoLoadedMessage && (
         <div className="mb-4">
@@ -437,12 +324,8 @@ export const App: React.FC = () => {
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title={user ? 'Verileriniz hesabınızda saklanıyor' : 'Verileriniz bu tarayıcıda saklanıyor'}
-            message={
-              user
-                ? 'Tarlalarınız ve tema tercihiniz hesabınızda saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
-                : 'Tarlalarınız ve tema tercihiniz tarayıcıda saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
-            }
+            title="Verileriniz bu tarayıcıda saklanıyor"
+            message="Tarlalarınız ve tema tercihiniz yalnızca bu cihazdaki tarayıcıda tutulur; tarayıcı verilerini temizlerseniz silinir. Kalıcı kopya için raporu indirebilirsiniz."
           />
 
           <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
@@ -465,7 +348,7 @@ export const App: React.FC = () => {
                   <Printer className="h-4 w-4" />
                   Raporu Yazdır / PDF
                 </button>
-                <button type="button" onClick={handleExportReport} className={AUTH_BUTTON}>
+                <button type="button" onClick={handleExportReport} className={SECONDARY_BUTTON}>
                   <Download className="h-4 w-4" />
                   Karar Raporu İndir (JSON)
                 </button>
