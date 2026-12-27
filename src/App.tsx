@@ -14,16 +14,21 @@ import {
   Sparkles,
   Download,
   ArrowRight,
+  LogIn,
+  LogOut,
+  UserRound,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import {
+  loadGuestChoice,
   loadSavedProfile,
   loadSavedTheme,
-  saveProfile,
-  saveTheme,
+  saveGuestChoice,
 } from '@/utils/storage';
+import { useAuth } from '@/hooks/useAuth';
+import { useSettingsSync } from '@/hooks/useSettingsSync';
 import { buildDecisionReport, buildReportFileName } from '@/utils/report';
 import {
   DashboardLayout,
@@ -54,6 +59,13 @@ const FinanceIrrigationPanel = lazy(() =>
     default: m.FinanceIrrigationPanel,
   }))
 );
+
+const AuthModal = lazy(() =>
+  import('@/components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+
+const DEMO_LOADS = new WeakSet<FieldProfile>();
+const isDemoProfile = (profile: FieldProfile) => DEMO_LOADS.has(profile);
 
 const CROPS = cropsData as unknown as Crop[];
 
@@ -111,6 +123,9 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   finance: 'Kârlılık ve sulama planı',
 };
 
+const AUTH_BUTTON =
+  'flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700 sm:text-sm';
+
 function getWaterRiskLevel(level: WaterFootprintLevel) {
   if (level === 'Düşük') return 'low' as const;
   if (level === 'Orta') return 'medium' as const;
@@ -127,17 +142,46 @@ export const App: React.FC = () => {
   const [demoIndex, setDemoIndex] = useState<number>(0);
   const [demoLoadedMessage, setDemoLoadedMessage] = useState<string | null>(null);
 
+  const [authOpen, setAuthOpen] = useState<boolean>(() => !loadGuestChoice());
+  const [signingOut, setSigningOut] = useState(false);
+  const { user, ready, signOut } = useAuth();
+  const sync = useSettingsSync({
+    userId: user?.id ?? null,
+    profile,
+    isDark,
+    setProfile,
+    setIsDark,
+    fallback: DEFAULT_PROFILE,
+    isTransient: isDemoProfile,
+  });
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
-    saveTheme(isDark);
   }, [isDark]);
 
   useEffect(() => {
-    saveProfile(profile);
-  }, [profile]);
+    if (user) setAuthOpen(false);
+  }, [user]);
+
+  const handleContinueAsGuest = useCallback(() => {
+    saveGuestChoice();
+    setAuthOpen(false);
+  }, []);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await sync.flush();
+      await signOut();
+      setDemoLoadedMessage(null);
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   const handleLoadDemoProfile = useCallback(() => {
-    const nextProfile = DEMO_PROFILES[demoIndex % DEMO_PROFILES.length];
+    const nextProfile = { ...DEMO_PROFILES[demoIndex % DEMO_PROFILES.length] };
+    DEMO_LOADS.add(nextProfile);
     setProfile(nextProfile);
     setDemoIndex((prev) => (prev + 1) % DEMO_PROFILES.length);
     setDemoLoadedMessage(
@@ -235,6 +279,7 @@ export const App: React.FC = () => {
       onToggleTheme={() => setIsDark((prev) => !prev)}
       headerSubtitle={`${profile.city} / ${profile.district} • ${profile.areaDecares} da • ${profile.soilType} Toprak`}
       headerActions={
+        <>
         <button
           type="button"
           onClick={handleLoadDemoProfile}
@@ -242,16 +287,70 @@ export const App: React.FC = () => {
         >
           <Sparkles className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">Örnek Tarla Verisi Yükle</span>
-          <span className="sm:hidden">Demo Yükle</span>
+          <span className={user ? 'sr-only sm:hidden' : 'sm:hidden'}>Demo Yükle</span>
         </button>
+        {user ? (
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200"
+              title={user.email}
+            >
+              <UserRound className="h-4 w-4 shrink-0" />
+              <span className="max-w-[9rem] truncate">{user.fullName || user.email}</span>
+            </span>
+            <button type="button" onClick={handleSignOut} disabled={signingOut} className={AUTH_BUTTON}>
+              <LogOut className="h-4 w-4 shrink-0" />
+              Çıkış Yap
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setAuthOpen(true)} className={AUTH_BUTTON}>
+            <LogIn className="h-4 w-4 shrink-0" />
+            Giriş Yap
+          </button>
+        )}
+        </>
       }
     >
+      {ready && !user && authOpen && (
+        <Suspense fallback={null}>
+          <AuthModal onGuest={handleContinueAsGuest} />
+        </Suspense>
+      )}
+
+      {(sync.status === 'load-error' || sync.status === 'save-error') && (
+        <div className="mb-4 space-y-2">
+          <StatusAlert
+            variant="error"
+            title="Bulut senkronizasyonu başarısız"
+            message={
+              sync.status === 'load-error'
+                ? 'Kayıtlı profiliniz alınamadı. Bu durumda yaptığınız değişiklikler kaydedilmez.'
+                : 'Son değişiklikleriniz veritabanına kaydedilemedi.'
+            }
+          />
+          <button type="button" onClick={sync.retry} className={AUTH_BUTTON}>
+            Tekrar Dene
+          </button>
+        </div>
+      )}
+
+      {sync.status === 'loading' && (
+        <p role="status" className="mb-4 text-sm text-stone-600 dark:text-stone-400">
+          Kayıtlı profiliniz yükleniyor...
+        </p>
+      )}
+
       {demoLoadedMessage && (
         <div className="mb-4">
           <StatusAlert
             variant="info"
             title="Hızlı Demo Modu Aktif"
-            message={demoLoadedMessage}
+            message={
+              user
+                ? `${demoLoadedMessage} Demo verisi hesabınızdaki kayıtlı profilin üzerine yazılmaz.`
+                : demoLoadedMessage
+            }
             onDismiss={() => setDemoLoadedMessage(null)}
           />
         </div>
@@ -262,7 +361,11 @@ export const App: React.FC = () => {
           <StatusAlert
             variant="success"
             title="Faz 7: Veri Kalıcılığı, Çapraz Modül Senkronizasyonu ve Raporlama Aktif"
-            message="Tarla profiliniz ve tema tercihiniz tarayıcıda güvenle saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır."
+            message={
+              user
+                ? 'Tarla profiliniz ve tema tercihiniz hesabınızda saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
+                : 'Tarla profiliniz ve tema tercihiniz tarayıcıda güvenle saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
+            }
           />
 
           <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
