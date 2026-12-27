@@ -5,7 +5,7 @@ import { CROP_ECONOMICS_PRESETS, estimateWaterPerTon } from './financeIrrigation
 describe('estimateWaterPerTon', () => {
   it('ürünün kendi verimini kullanır', () => {
     expect(estimateWaterPerTon({ id: 'domates', waterNeedM3PerDecare: 650 })).toBe(118);
-    expect(estimateWaterPerTon({ id: 'nohut', waterNeedM3PerDecare: 250 })).toBe(1515);
+    expect(estimateWaterPerTon({ id: 'nohut', waterNeedM3PerDecare: 250 })).toBe(2000);
   });
 
   it('katalogdaki her ürünün verim verisi vardır', () => {

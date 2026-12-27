@@ -75,13 +75,13 @@ describe('App', () => {
     render(<App />);
     await userEvent.click(button(/Yazdır/));
     const report = await screen.findByLabelText('Yazdırılabilir karar raporu');
-    // 165 kg x 100 TL - 3400 TL gider
-    expect(within(report).getByText(/13\.100 \*/)).toBeTruthy();
+    // 125 kg x 100 TL - 4990 TL gider
+    expect(within(report).getByText(/7\.510 \*/)).toBeTruthy();
 
     await userEvent.click(nav().getByText('Maliyet & Sulama'));
     expect(await screen.findByLabelText(/Piyasa Birim Fiyatı/)).toHaveProperty('value', '100');
     await userEvent.click(button('Varsayılana Dön'));
-    expect(screen.getByLabelText(/Piyasa Birim Fiyatı/)).toHaveProperty('value', '38');
+    expect(screen.getByLabelText(/Piyasa Birim Fiyatı/)).toHaveProperty('value', '33.11');
     vi.unstubAllGlobals();
   });
 

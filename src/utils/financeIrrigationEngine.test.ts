@@ -5,6 +5,7 @@ import {
   calculateSmartIrrigation,
   compareCropsProfitability,
   getCropEconomicsPreset,
+  needsCostInput,
   simulateCropFinance,
 } from './financeIrrigationEngine';
 
@@ -145,5 +146,16 @@ describe('financeIrrigationEngine - Smart Irrigation Calculator', () => {
 
     expect(rec.shouldIrrigateNow).toBe(false);
     expect(rec.bestDay).toBeNull();
+  });
+});
+
+describe('needsCostInput', () => {
+  it('kaynaksız maliyette kullanıcı girişi ister, girilince istemez', () => {
+    const preset = getCropEconomicsPreset('biber');
+    expect(needsCostInput('bugday')).toBe(false);
+    expect(needsCostInput('biber')).toBe(true);
+    expect(needsCostInput('biber', { biber: { ...preset, marketPricePerKg: 50 } })).toBe(true);
+    const costs = { ...preset.costs, laborCostPerDecare: 9000 };
+    expect(needsCostInput('biber', { biber: { ...preset, costs } })).toBe(false);
   });
 });

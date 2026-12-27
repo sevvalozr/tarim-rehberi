@@ -13,6 +13,18 @@ export interface CropEconomicsPreset {
   marketPricePerKg: number;
 }
 
+export interface DataSource {
+  label: string;
+  url: string;
+}
+
+/** null: kaynak bulunamadı, değer tahmindir. */
+export interface EconomicsSources {
+  yield: DataSource | null;
+  price: DataSource | null;
+  cost: DataSource | null;
+}
+
 export interface CostShareItem {
   key: keyof CostBreakdown;
   label: string;

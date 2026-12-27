@@ -7,6 +7,7 @@ import type {
   CropEconomicsPreset,
   CropGrowthStage,
   DailyIrrigationDay,
+  EconomicsSources,
   FinancialSimulationResult,
   IrrigationMethod,
   IrrigationRecommendation,
@@ -54,7 +55,10 @@ export const IRRIGATION_EFFICIENCY: Record<IrrigationMethod, number> = {
 
 export const CROP_ECONOMICS_NOTE = economicsData.note;
 
-export const CROP_ECONOMICS_PRESETS: Record<string, CropEconomicsPreset> = economicsData.presets;
+export const CROP_ECONOMICS_PRESETS: Record<
+  string,
+  CropEconomicsPreset & { sources: EconomicsSources }
+> = economicsData.presets;
 
 const DEFAULT_PRESET: Omit<CropEconomicsPreset, 'cropId'> = {
   costs: {
@@ -92,6 +96,19 @@ export function getCropEconomicsPreset(cropId: string): CropEconomicsPreset {
     expectedYieldKgPerDecare: DEFAULT_PRESET.expectedYieldKgPerDecare,
     marketPricePerKg: DEFAULT_PRESET.marketPricePerKg,
   };
+}
+
+/** Maliyetin kaynağı yoksa ve kullanıcı da girmediyse kâr gösterilmez. */
+export function needsCostInput(
+  cropId: string,
+  custom: Record<string, CropEconomicsPreset> = {}
+): boolean {
+  if (CROP_ECONOMICS_PRESETS[cropId]?.sources.cost) return false;
+  const preset = getCropEconomicsPreset(cropId).costs;
+  const costs = custom[cropId]?.costs ?? preset;
+  return (Object.keys(preset) as Array<keyof CostBreakdown>).every(
+    (key) => costs[key] === preset[key]
+  );
 }
 
 /** Ürünün beklenen verimine göre ton başına su ihtiyacı (m³/ton). */

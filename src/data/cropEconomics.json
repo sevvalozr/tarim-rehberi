@@ -1,29 +1,58 @@
 {
-  "note": "Yaklaşık başlangıç değerleridir; resmî bir kaynaktan doğrulanmamıştır. Karar vermeden önce kendi maliyet, verim ve güncel fiyat bilgilerinizi girin.",
+  "note": "Verim ve fiyatlar kaynağı yazan Türkiye ortalamaları ve 2026 fiyatlarıdır; bölgenize göre değişir. Maliyetlerin çoğu uyarlanmış yaklaşık değerdir ve devlet desteği hesaba katılmaz. Karar vermeden önce kendi maliyet, verim ve güncel fiyatınızı girin.",
+  "updatedAt": "2026-12-27",
   "presets": {
     "nohut": {
       "cropId": "nohut",
       "costs": {
-        "seedCostPerDecare": 950,
-        "fertilizerCostPerDecare": 650,
-        "pesticideCostPerDecare": 550,
-        "irrigationCostPerDecare": 350,
-        "laborCostPerDecare": 900
+        "seedCostPerDecare": 1390,
+        "fertilizerCostPerDecare": 950,
+        "pesticideCostPerDecare": 810,
+        "irrigationCostPerDecare": 510,
+        "laborCostPerDecare": 1330
       },
-      "expectedYieldKgPerDecare": 165,
-      "marketPricePerKg": 38
+      "expectedYieldKgPerDecare": 125,
+      "marketPricePerKg": 33.11,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (TÜİK, TEPGE raporu)",
+          "url": "https://arastirma.tarimorman.gov.tr/tepge/Belgeler/PDF%20%C3%9Cr%C3%BCn%20Raporlar%C4%B1/2025%20%C3%9Cr%C3%BCn%20Raporu/Kuru%20Baklagil%20%C3%9Cr%C3%BCn%20Raporu%202025-424.pdf"
+        },
+        "price": {
+          "label": "TZOB üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": {
+          "label": "2023 Yozgat maliyet çalışmasından 2026 buğday maliyetine oranlanarak uyarlandı; kira hariç",
+          "url": "https://dergipark.org.tr/en/pub/tarekoder/article/1640889"
+        }
+      }
     },
     "aycicegi": {
       "cropId": "aycicegi",
       "costs": {
-        "seedCostPerDecare": 700,
-        "fertilizerCostPerDecare": 1100,
-        "pesticideCostPerDecare": 480,
-        "irrigationCostPerDecare": 750,
-        "laborCostPerDecare": 1050
+        "seedCostPerDecare": 550,
+        "fertilizerCostPerDecare": 870,
+        "pesticideCostPerDecare": 380,
+        "irrigationCostPerDecare": 590,
+        "laborCostPerDecare": 820
       },
-      "expectedYieldKgPerDecare": 260,
-      "marketPricePerKg": 24
+      "expectedYieldKgPerDecare": 225,
+      "marketPricePerKg": 32.5,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024/25 tahmini (TEPGE)",
+          "url": "https://arastirma.tarimorman.gov.tr/tepge/Belgeler/PDF%20Durum-Tahmin%20Raporlar%C4%B1/2025%20Durum-Tahmin%20Raporlar%C4%B1/Ay%C3%A7i%C3%A7e%C4%9Fi%20Durum%20Tahmin%20Raporu%202025-416%20TEPGE.pdf"
+        },
+        "price": {
+          "label": "Adana Ticaret Borsası üretici satışı, 25 Aralık 2026",
+          "url": "https://adanatb.org.tr/islemler/"
+        },
+        "cost": {
+          "label": "2025 yılı toplam gideri (Bismil Haber, uzman yazısı)",
+          "url": "https://www.bismilhaber.com.tr/2025-yili-turkiyede-bitkisel-uretimde-dekar-basina-gider-gelir-analizi-ve-tarim-desteklerinin-etkinligi"
+        }
+      }
     },
     "domates": {
       "cropId": "domates",
@@ -35,91 +64,197 @@
         "laborCostPerDecare": 4200
       },
       "expectedYieldKgPerDecare": 5500,
-      "marketPricePerKg": 4.5
+      "marketPricePerKg": 19.1,
+      "sources": {
+        "yield": null,
+        "price": {
+          "label": "TZOB üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": null
+      }
     },
     "bugday": {
       "cropId": "bugday",
       "costs": {
-        "seedCostPerDecare": 850,
-        "fertilizerCostPerDecare": 1200,
-        "pesticideCostPerDecare": 420,
-        "irrigationCostPerDecare": 450,
-        "laborCostPerDecare": 950
+        "seedCostPerDecare": 700,
+        "fertilizerCostPerDecare": 1910,
+        "pesticideCostPerDecare": 650,
+        "irrigationCostPerDecare": 700,
+        "laborCostPerDecare": 1480
       },
-      "expectedYieldKgPerDecare": 420,
-      "marketPricePerKg": 11.5
+      "expectedYieldKgPerDecare": 300,
+      "marketPricePerKg": 16.5,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (FAO, Our World in Data)",
+          "url": "https://ourworldindata.org/grapher/wheat-yields"
+        },
+        "price": {
+          "label": "TMO 2026 alım fiyatı, 2. grup ekmeklik",
+          "url": "https://www.tarimorman.gov.tr/Haber/7092/2026-Yili-Hububat-Alim-Ve-Satis-Fiyatlari-Belirlendi"
+        },
+        "cost": {
+          "label": "Adana Çiftçiler Birliği 2026 hesabı; kira hariç",
+          "url": "https://www.tarimdanhaber.com/2026-bugday-alim-fiyati-ne-kadar-olmali-adanadan-kritik-rakam-geldi"
+        }
+      }
     },
     "misir": {
       "cropId": "misir",
       "costs": {
-        "seedCostPerDecare": 1150,
-        "fertilizerCostPerDecare": 2100,
-        "pesticideCostPerDecare": 650,
-        "irrigationCostPerDecare": 1850,
-        "laborCostPerDecare": 1350
+        "seedCostPerDecare": 1800,
+        "fertilizerCostPerDecare": 2001,
+        "pesticideCostPerDecare": 544,
+        "irrigationCostPerDecare": 777,
+        "laborCostPerDecare": 3083
       },
-      "expectedYieldKgPerDecare": 1150,
-      "marketPricePerKg": 9.2
+      "expectedYieldKgPerDecare": 1026,
+      "marketPricePerKg": 15.1,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (FAO, Our World in Data)",
+          "url": "https://ourworldindata.org/grapher/maize-yields"
+        },
+        "price": {
+          "label": "Adana Ticaret Borsası üretici satışı, 25 Aralık 2026",
+          "url": "https://adanatb.org.tr/islemler/"
+        },
+        "cost": {
+          "label": "Adana Çiftçiler Birliği 2025 hesabı; kira hariç",
+          "url": "https://www.agrotv.com.tr/adana-ciftciler-birligi-2025-yili-misir-beklenti-fiyatini-acikladi"
+        }
+      }
     },
     "arpa": {
       "cropId": "arpa",
       "costs": {
-        "seedCostPerDecare": 750,
-        "fertilizerCostPerDecare": 1050,
-        "pesticideCostPerDecare": 380,
-        "irrigationCostPerDecare": 350,
-        "laborCostPerDecare": 900
+        "seedCostPerDecare": 1170,
+        "fertilizerCostPerDecare": 1630,
+        "pesticideCostPerDecare": 590,
+        "irrigationCostPerDecare": 540,
+        "laborCostPerDecare": 1410
       },
-      "expectedYieldKgPerDecare": 380,
-      "marketPricePerKg": 9.8
+      "expectedYieldKgPerDecare": 254,
+      "marketPricePerKg": 12.75,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (FAO, Our World in Data)",
+          "url": "https://ourworldindata.org/grapher/barley-yields"
+        },
+        "price": {
+          "label": "TMO 2026 alım fiyatı, 2. grup arpa",
+          "url": "https://www.tarimorman.gov.tr/Haber/7092/2026-Yili-Hububat-Alim-Ve-Satis-Fiyatlari-Belirlendi"
+        },
+        "cost": {
+          "label": "2023 Yozgat maliyet çalışmasından 2026 buğday maliyetine oranlanarak uyarlandı; kira hariç",
+          "url": "https://dergipark.org.tr/en/pub/tarekoder/article/1640889"
+        }
+      }
     },
     "mercimek": {
       "cropId": "mercimek",
       "costs": {
-        "seedCostPerDecare": 900,
-        "fertilizerCostPerDecare": 550,
-        "pesticideCostPerDecare": 450,
-        "irrigationCostPerDecare": 250,
-        "laborCostPerDecare": 850
+        "seedCostPerDecare": 1700,
+        "fertilizerCostPerDecare": 1040,
+        "pesticideCostPerDecare": 850,
+        "irrigationCostPerDecare": 470,
+        "laborCostPerDecare": 1610
       },
-      "expectedYieldKgPerDecare": 150,
-      "marketPricePerKg": 34
+      "expectedYieldKgPerDecare": 169,
+      "marketPricePerKg": 47,
+      "sources": {
+        "yield": {
+          "label": "Kırmızı mercimek 2024/25: üretim / ekim alanı (TEPGE)",
+          "url": "https://www.istib.org.tr/Assets/raporpdf/466116c4-9baa-48cf-87e3-b2de78e1fb85.pdf"
+        },
+        "price": {
+          "label": "TZOB kırmızı mercimek üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": {
+          "label": "2023 Yozgat maliyet çalışmasından 2026 buğday maliyetine oranlanarak uyarlandı; kira hariç",
+          "url": "https://dergipark.org.tr/en/pub/tarekoder/article/1640889"
+        }
+      }
     },
     "seker-pancari": {
       "cropId": "seker-pancari",
       "costs": {
-        "seedCostPerDecare": 1400,
-        "fertilizerCostPerDecare": 2250,
-        "pesticideCostPerDecare": 950,
-        "irrigationCostPerDecare": 2100,
-        "laborCostPerDecare": 2600
+        "seedCostPerDecare": 3190,
+        "fertilizerCostPerDecare": 5120,
+        "pesticideCostPerDecare": 2160,
+        "irrigationCostPerDecare": 4780,
+        "laborCostPerDecare": 5920
       },
-      "expectedYieldKgPerDecare": 6800,
-      "marketPricePerKg": 2.35
+      "expectedYieldKgPerDecare": 7093,
+      "marketPricePerKg": 3.72,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (FAO, Our World in Data)",
+          "url": "https://ourworldindata.org/grapher/sugar-beet-yields"
+        },
+        "price": {
+          "label": "TÜRKŞEKER 2026 alım fiyatı, kota primi dahil",
+          "url": "https://www.tarimdanhaber.com/2026-pancar-alim-fiyati-aciklandi-tarimdan-haber-gunler-once-duyurmustu"
+        },
+        "cost": {
+          "label": "2023 Yozgat maliyet çalışmasından 2026 buğday maliyetine oranlanarak uyarlandı; kira hariç",
+          "url": "https://dergipark.org.tr/en/pub/tarekoder/article/1640889"
+        }
+      }
     },
     "patates": {
       "cropId": "patates",
       "costs": {
-        "seedCostPerDecare": 4200,
-        "fertilizerCostPerDecare": 2400,
-        "pesticideCostPerDecare": 1600,
-        "irrigationCostPerDecare": 1450,
-        "laborCostPerDecare": 2900
+        "seedCostPerDecare": 13270,
+        "fertilizerCostPerDecare": 7580,
+        "pesticideCostPerDecare": 5060,
+        "irrigationCostPerDecare": 4580,
+        "laborCostPerDecare": 9170
       },
-      "expectedYieldKgPerDecare": 3200,
-      "marketPricePerKg": 7.2
+      "expectedYieldKgPerDecare": 3525,
+      "marketPricePerKg": 14,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (FAO, Our World in Data)",
+          "url": "https://ourworldindata.org/grapher/potato-yields"
+        },
+        "price": {
+          "label": "TZOB üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": {
+          "label": "2023 Yozgat maliyet çalışmasından 2026 buğday maliyetine oranlanarak uyarlandı; kira hariç",
+          "url": "https://dergipark.org.tr/en/pub/tarekoder/article/1640889"
+        }
+      }
     },
     "pamuk": {
       "cropId": "pamuk",
       "costs": {
-        "seedCostPerDecare": 1100,
-        "fertilizerCostPerDecare": 1950,
-        "pesticideCostPerDecare": 1500,
-        "irrigationCostPerDecare": 2050,
-        "laborCostPerDecare": 2450
+        "seedCostPerDecare": 2340,
+        "fertilizerCostPerDecare": 4150,
+        "pesticideCostPerDecare": 3190,
+        "irrigationCostPerDecare": 4360,
+        "laborCostPerDecare": 5200
       },
-      "expectedYieldKgPerDecare": 480,
-      "marketPricePerKg": 27
+      "expectedYieldKgPerDecare": 481,
+      "marketPricePerKg": 38.75,
+      "sources": {
+        "yield": {
+          "label": "2025: TÜİK üretimi / TEPGE ekim alanı",
+          "url": "https://ekonomilife.com/ekonomi/cukurovada-pamuk-ekimi-mecburiyete-donustu/"
+        },
+        "price": {
+          "label": "Adana Ticaret Borsası kütlü pamuk, 25 Aralık 2026",
+          "url": "https://adanatb.org.tr/islemler/"
+        },
+        "cost": {
+          "label": "Haliliye Ziraat Odası 2026: yaklaşık 40 TL/kg",
+          "url": "https://bigpara.hurriyet.com.tr/haberler/ekonomi-haberleri/pamukta-maliyet-kiskaci_ID102278814/"
+        }
+      }
     },
     "yonca": {
       "cropId": "yonca",
@@ -131,7 +266,12 @@
         "laborCostPerDecare": 1600
       },
       "expectedYieldKgPerDecare": 1400,
-      "marketPricePerKg": 6.8
+      "marketPricePerKg": 6.8,
+      "sources": {
+        "yield": null,
+        "price": null,
+        "cost": null
+      }
     },
     "kanola": {
       "cropId": "kanola",
@@ -142,8 +282,19 @@
         "irrigationCostPerDecare": 650,
         "laborCostPerDecare": 1050
       },
-      "expectedYieldKgPerDecare": 340,
-      "marketPricePerKg": 21
+      "expectedYieldKgPerDecare": 327,
+      "marketPricePerKg": 26,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2025 (TÜİK, TEPGE raporu)",
+          "url": "https://arastirma.tarimorman.gov.tr/tepge/Belgeler/PDF%20%C3%9Cr%C3%BCn%20Raporlar%C4%B1/2026%20%C3%9Cr%C3%BCn%20Raporlar%C4%B1/Kolza%20%C3%9Cr%C3%BCn%20Raporu%202026-451%20TEPGE.pdf"
+        },
+        "price": {
+          "label": "Edirne Ticaret Borsası, 24 Ağustos 2026 (TOBB)",
+          "url": "https://borsa.tobb.org.tr/fiyat_urun3.php?ana_kod=4&alt_kod=402"
+        },
+        "cost": null
+      }
     },
     "kuru-fasulye": {
       "cropId": "kuru-fasulye",
@@ -154,8 +305,19 @@
         "irrigationCostPerDecare": 1100,
         "laborCostPerDecare": 1900
       },
-      "expectedYieldKgPerDecare": 280,
-      "marketPricePerKg": 55
+      "expectedYieldKgPerDecare": 304,
+      "marketPricePerKg": 64.79,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024 (TÜİK, TEPGE raporu)",
+          "url": "https://arastirma.tarimorman.gov.tr/tepge/Belgeler/PDF%20%C3%9Cr%C3%BCn%20Raporlar%C4%B1/2025%20%C3%9Cr%C3%BCn%20Raporu/Kuru%20Baklagil%20%C3%9Cr%C3%BCn%20Raporu%202025-424.pdf"
+        },
+        "price": {
+          "label": "TZOB üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": null
+      }
     },
     "soya": {
       "cropId": "soya",
@@ -166,8 +328,19 @@
         "irrigationCostPerDecare": 1250,
         "laborCostPerDecare": 1000
       },
-      "expectedYieldKgPerDecare": 400,
-      "marketPricePerKg": 17
+      "expectedYieldKgPerDecare": 412,
+      "marketPricePerKg": 27.5,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024/25 (TÜİK, TEPGE raporu)",
+          "url": "https://www.istib.org.tr/Assets/raporpdf/e53544d6-4930-4f5a-b59e-228360c3552e.pdf"
+        },
+        "price": {
+          "label": "Adana Ticaret Borsası üretici satışı, 25 Aralık 2026",
+          "url": "https://adanatb.org.tr/islemler/"
+        },
+        "cost": null
+      }
     },
     "cavdar": {
       "cropId": "cavdar",
@@ -179,7 +352,12 @@
         "laborCostPerDecare": 800
       },
       "expectedYieldKgPerDecare": 260,
-      "marketPricePerKg": 9
+      "marketPricePerKg": 9,
+      "sources": {
+        "yield": null,
+        "price": null,
+        "cost": null
+      }
     },
     "yulaf": {
       "cropId": "yulaf",
@@ -191,19 +369,38 @@
         "laborCostPerDecare": 850
       },
       "expectedYieldKgPerDecare": 280,
-      "marketPricePerKg": 10
+      "marketPricePerKg": 10,
+      "sources": {
+        "yield": null,
+        "price": null,
+        "cost": null
+      }
     },
     "kuru-sogan": {
       "cropId": "kuru-sogan",
       "costs": {
-        "seedCostPerDecare": 2200,
-        "fertilizerCostPerDecare": 1900,
-        "pesticideCostPerDecare": 1300,
-        "irrigationCostPerDecare": 1400,
-        "laborCostPerDecare": 3800
+        "seedCostPerDecare": 5270,
+        "fertilizerCostPerDecare": 4550,
+        "pesticideCostPerDecare": 3110,
+        "irrigationCostPerDecare": 3350,
+        "laborCostPerDecare": 9100
       },
-      "expectedYieldKgPerDecare": 4000,
-      "marketPricePerKg": 6
+      "expectedYieldKgPerDecare": 4008,
+      "marketPricePerKg": 15.25,
+      "sources": {
+        "yield": {
+          "label": "Türkiye ortalaması 2024/25 (TEPGE)",
+          "url": "https://arastirma.tarimorman.gov.tr/tepge/Belgeler/PDF%20Tar%C4%B1m%20%C3%9Cr%C3%BCnleri%20Piyasalar%C4%B1/2026-%20Temmuz%20Tar%C4%B1m%20%C3%9Cr%C3%BCnleri%20Raporu/Kuru%20so%C4%9Fan%20Tar%C4%B1m%20%C3%9Cr%C3%BCnleri%20Piyasalar%C4%B1%20Raporu%20Temmuz-2026.pdf"
+        },
+        "price": {
+          "label": "TZOB üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": {
+          "label": "2023 Yozgat maliyet çalışmasından 2026 buğday maliyetine oranlanarak uyarlandı; kira hariç",
+          "url": "https://dergipark.org.tr/en/pub/tarekoder/article/1640889"
+        }
+      }
     },
     "biber": {
       "cropId": "biber",
@@ -215,7 +412,15 @@
         "laborCostPerDecare": 5200
       },
       "expectedYieldKgPerDecare": 3000,
-      "marketPricePerKg": 11
+      "marketPricePerKg": 41.72,
+      "sources": {
+        "yield": null,
+        "price": {
+          "label": "TZOB sivri biber üretici fiyatı, 28 Eylül 2026",
+          "url": "https://www.tzob.org.tr/eylul-ayinda-uretici-market-ile-girdi-fiyatlarinda-yasanan-degisimler/"
+        },
+        "cost": null
+      }
     }
   }
 }

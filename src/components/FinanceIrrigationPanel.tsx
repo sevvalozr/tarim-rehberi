@@ -27,10 +27,12 @@ import {
 import {
   COST_LABELS,
   CROP_ECONOMICS_NOTE,
+  CROP_ECONOMICS_PRESETS,
   GROWTH_STAGE_META,
   calculateSmartIrrigation,
   compareCropsProfitability,
   getCropEconomicsPreset,
+  needsCostInput,
   simulateCropFinance,
 } from '@/utils/financeIrrigationEngine';
 import { AmountInput } from './AmountInput';
@@ -96,6 +98,8 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
     [customEconomics, selectedCrop.id]
   );
   const isCustom = selectedCrop.id in customEconomics;
+  const costMissing = needsCostInput(selectedCrop.id, customEconomics);
+  const sources = CROP_ECONOMICS_PRESETS[selectedCrop.id]?.sources;
   const {
     costs,
     expectedYieldKgPerDecare: expectedYield,
@@ -150,9 +154,16 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   );
 
   const cropComparisons = useMemo(
-    () => compareCropsProfitability(crops, profile.areaDecares, customEconomics),
+    () =>
+      compareCropsProfitability(
+        crops.filter((crop) => !needsCostInput(crop.id, customEconomics)),
+        profile.areaDecares,
+        customEconomics
+      ),
     [crops, profile.areaDecares, customEconomics]
   );
+
+  const cropsWithoutCost = crops.filter((crop) => needsCostInput(crop.id, customEconomics));
 
   const maxComparisonProfit = useMemo(() => {
     const positives = cropComparisons.map((c) => Math.max(0, c.netProfitPerDecare));
@@ -226,7 +237,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
       {(sectionTab === 'all' || sectionTab === 'finance') && (
         <section className="space-y-5">
           {/* Top KPI MetricCards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
               title="Toplam Girdi Maliyeti"
               value={`${formatCurrency(financeResult.totalCostPerDecare)} ₺`}
@@ -243,19 +254,27 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
             />
             <MetricCard
               title="Tahmini Net Kâr"
-              value={`${formatCurrency(financeResult.netProfitPerDecare)} ₺`}
-              unit="/ da"
-              subtitle={`Tarla Toplamı: ${formatCurrency(financeResult.netProfitForField)} ₺`}
+              value={costMissing ? 'Maliyet girin' : `${formatCurrency(financeResult.netProfitPerDecare)} ₺`}
+              unit={costMissing ? undefined : '/ da'}
+              subtitle={
+                costMissing
+                  ? 'Bu ürün için güvenilir maliyet kaynağı yok'
+                  : `Tarla Toplamı: ${formatCurrency(financeResult.netProfitForField)} ₺`
+              }
               icon={<TrendingUp className="h-5 w-5" />}
               riskLevel={
-                financeResult.profitabilityStatus === 'profitable'
+                costMissing
+                  ? undefined
+                  : financeResult.profitabilityStatus === 'profitable'
                   ? 'low'
                   : financeResult.profitabilityStatus === 'marginal'
                     ? 'medium'
                     : 'high'
               }
               riskLabel={
-                financeResult.profitabilityStatus === 'profitable'
+                costMissing
+                  ? undefined
+                  : financeResult.profitabilityStatus === 'profitable'
                   ? `%${financeResult.profitMarginPercent.toFixed(0)} Marj`
                   : financeResult.profitabilityStatus === 'marginal'
                     ? 'Düşük Marj'
@@ -300,10 +319,40 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
               </div>
 
               <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                {isCustom
+                {costMissing
+                  ? 'Bu ürünün maliyetleri tahmindir, kaynak bulunamadı. Kârı görmek için kendi maliyetlerinizi girin.'
+                  : isCustom
                   ? 'Bu ürün için sizin girdiğiniz değerler kullanılıyor. Değerler bu tarayıcıda saklanır, karşılaştırmaya ve rapora yansır.'
                   : CROP_ECONOMICS_NOTE}
               </p>
+
+              {sources && (
+                <details className="mb-3 text-xs text-stone-700 dark:text-stone-300">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">
+                    Hazır değerlerin kaynakları
+                  </summary>
+                  <ul className="space-y-1">
+                    {(
+                      [
+                        ['Verim', sources.yield],
+                        ['Fiyat', sources.price],
+                        ['Maliyet', sources.cost],
+                      ] as const
+                    ).map(([name, source]) => (
+                      <li key={name}>
+                        {name}:{' '}
+                        {source ? (
+                          <a href={source.url} target="_blank" rel="noreferrer" className="inline-block py-1 underline">
+                            {source.label}
+                          </a>
+                        ) : (
+                          'Tahmin, kaynak bulunamadı'
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {(Object.keys(COST_LABELS) as Array<keyof CostBreakdown>).map(
@@ -427,6 +476,13 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
 
             {showComparison && (
               <div className="mt-4 space-y-3">
+                {cropsWithoutCost.length > 0 && (
+                  <p className="text-xs text-stone-600 dark:text-stone-400">
+                    Maliyet kaynağı olmadığı için listede yok:{' '}
+                    {cropsWithoutCost.map((crop) => crop.name).join(', ')}. Maliyetini girdiğiniz ürün
+                    listeye eklenir.
+                  </p>
+                )}
                 {cropComparisons.map((item) => {
                   const isSelected = item.cropId === selectedCrop.id;
                   const widthPercent = Math.max(

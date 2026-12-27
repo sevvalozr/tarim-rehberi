@@ -22,7 +22,13 @@ const SECTIONS: Array<[string, string]> = [
     'Haklarınız',
     'KVKK 11. madde uyarınca verilerinize erişme, düzeltme ve silme hakkınız vardır. Tarlalarınızı uygulamadan düzenleyebilir veya silebilir, tarayıcınızın site verilerini temizleyerek tüm kayıtları kaldırabilirsiniz.',
   ],
+  [
+    'Veri sorumlusu ve iletişim',
+    'Uygulamayı GitHub üzerinde "sevvalozr" hesabıyla yayımlayan geliştirici. Soru ve başvurularınızı aşağıdaki sayfadan iletebilirsiniz. Bu sayfa herkese açıktır; kişisel bilgi, adres veya koordinat yazmayın.',
+  ],
 ];
+
+const CONTACT_URL = 'https://github.com/sevvalozr/tarim-rehberi/issues';
 
 export const PrivacyModal: React.FC<{ onClose: () => void }> = ({ onClose }) => (
   <Modal title="Kişisel Verilerin Korunması" onClose={onClose}>
@@ -33,6 +39,14 @@ export const PrivacyModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
           <p className="mt-1">{text}</p>
         </section>
       ))}
+      <a
+        href={CONTACT_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex min-h-[44px] items-center font-semibold text-agro-700 underline dark:text-agro-300"
+      >
+        GitHub iletişim sayfasını aç
+      </a>
     </div>
   </Modal>
 );

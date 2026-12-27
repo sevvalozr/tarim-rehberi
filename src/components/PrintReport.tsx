@@ -5,7 +5,7 @@ import type { GreenManurePlant } from '@/types/agronomy';
 import type { Crop } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import { generateThreeYearRotationPlan, recommendGreenManures } from '@/utils/agronomyEngine';
-import { CROP_ECONOMICS_NOTE, compareCropsProfitability } from '@/utils/financeIrrigationEngine';
+import { CROP_ECONOMICS_NOTE, compareCropsProfitability, needsCostInput } from '@/utils/financeIrrigationEngine';
 import type { CustomEconomics } from '@/utils/customEconomics';
 import { buildDecisionReport } from '@/utils/report';
 
@@ -92,7 +92,9 @@ export const PrintReport: React.FC<PrintReportProps> = ({
                 <td>{crop.rotationGroup}</td>
                 <td>{crop.waterNeedM3PerDecare}</td>
                 <td>
-                  {formatNumber(profits.get(crop.id)?.netProfitPerDecare ?? 0)}
+                  {needsCostInput(crop.id, customEconomics)
+                    ? 'Maliyet girilmedi'
+                    : formatNumber(profits.get(crop.id)?.netProfitPerDecare ?? 0)}
                   {crop.id in customEconomics && ' *'}
                 </td>
               </tr>
