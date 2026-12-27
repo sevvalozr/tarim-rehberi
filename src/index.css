@@ -15,3 +15,64 @@
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-agro-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-950;
   }
 }
+
+/* Yazdırılabilir rapor: ekranda gizli, baskıda tek görünen içerik */
+.print-report {
+  display: none;
+}
+
+@media print {
+  body:has(.print-report) > *:not(.print-report) {
+    display: none !important;
+  }
+
+  body:has(.print-report) {
+    background: #fff !important;
+  }
+
+  .print-report {
+    display: block;
+    color: #111;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .print-report h1 {
+    font-size: 18pt;
+    font-weight: 700;
+  }
+
+  .print-report h2 {
+    margin: 14pt 0 4pt;
+    font-size: 13pt;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
+  .print-report table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-report th,
+  .print-report td {
+    border: 1px solid #999;
+    padding: 4pt 6pt;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-report tr {
+    break-inside: avoid;
+  }
+
+  .print-report ul {
+    list-style: disc;
+    padding-left: 16pt;
+  }
+
+  .print-report .print-note {
+    margin-top: 14pt;
+    font-size: 9pt;
+  }
+}

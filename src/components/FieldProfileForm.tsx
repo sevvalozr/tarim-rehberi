@@ -375,7 +375,7 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
         <button
           type="submit"
           disabled={locating}
-          className="disabled:opacity-50 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-agro-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-agro-700 active:bg-agro-800"
+          className="disabled:opacity-50 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-agro-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-agro-800 active:bg-agro-900"
         >
           <Save className="h-4 w-4" />
           {locating ? 'Konum bulunuyor...' : 'Tarla Profilini Kaydet'}

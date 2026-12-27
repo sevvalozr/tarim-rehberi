@@ -22,7 +22,7 @@ export const FilterPill: React.FC<FilterPillProps> = ({
       aria-pressed={active}
       className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
         active
-          ? 'border-agro-600 bg-agro-600 text-white shadow-sm'
+          ? 'border-agro-600 bg-agro-700 text-white shadow-sm'
           : 'border-stone-200 bg-white text-stone-700 hover:border-agro-500 hover:text-agro-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-agro-500 dark:hover:text-agro-400'
       }`}
     >

@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { FieldProfile } from '@/types/field';
+import { addField, createBook, getActiveField } from './fieldBook';
 import {
+  FIELDS_STORAGE_KEY,
   PROFILE_STORAGE_KEY,
   THEME_STORAGE_KEY,
+  loadSavedBook,
   loadSavedProfile,
   loadSavedTheme,
-  saveProfile,
+  saveBook,
   saveTheme,
 } from './storage';
 
@@ -49,11 +52,19 @@ describe('storage helpers', () => {
       soilPh: 7.0,
     };
 
-    saveProfile(custom);
-    const loaded = loadSavedProfile(FALLBACK_PROFILE);
+    const book = addField(createBook(FALLBACK_PROFILE), custom);
+    saveBook(book);
 
-    expect(loaded.city).toBe('Adana');
-    expect(loaded.areaDecares).toBe(120);
+    expect(loadSavedBook(FALLBACK_PROFILE)).toEqual(book);
+  });
+
+  it('tek tarlalı eski kaydı deftere taşır', () => {
+    const old = { ...FALLBACK_PROFILE, city: 'Adana', district: 'Seyhan' };
+    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(old));
+    expect(getActiveField(loadSavedBook(FALLBACK_PROFILE)).profile).toEqual(old);
+
+    window.localStorage.setItem(FIELDS_STORAGE_KEY, '{bozuk');
+    expect(getActiveField(loadSavedBook(FALLBACK_PROFILE)).profile).toEqual(old);
   });
 
   it('bozuk veya sınır dışı depolama verisinde güvenli varsayılana döner', () => {
@@ -76,7 +87,8 @@ describe('storage helpers', () => {
 
     expect(loadSavedProfile(FALLBACK_PROFILE)).toEqual(FALLBACK_PROFILE);
     expect(loadSavedTheme()).toBe(false);
-    expect(() => saveProfile(FALLBACK_PROFILE)).not.toThrow();
+    expect(() => saveBook(createBook(FALLBACK_PROFILE))).not.toThrow();
+    expect(getActiveField(loadSavedBook(FALLBACK_PROFILE)).profile).toEqual(FALLBACK_PROFILE);
     expect(() => saveTheme(true)).not.toThrow();
   });
 

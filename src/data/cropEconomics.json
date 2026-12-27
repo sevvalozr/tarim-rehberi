@@ -1,0 +1,221 @@
+{
+  "note": "Yaklaşık başlangıç değerleridir; resmî bir kaynaktan doğrulanmamıştır. Karar vermeden önce kendi maliyet, verim ve güncel fiyat bilgilerinizi girin.",
+  "presets": {
+    "nohut": {
+      "cropId": "nohut",
+      "costs": {
+        "seedCostPerDecare": 950,
+        "fertilizerCostPerDecare": 650,
+        "pesticideCostPerDecare": 550,
+        "irrigationCostPerDecare": 350,
+        "laborCostPerDecare": 900
+      },
+      "expectedYieldKgPerDecare": 165,
+      "marketPricePerKg": 38
+    },
+    "aycicegi": {
+      "cropId": "aycicegi",
+      "costs": {
+        "seedCostPerDecare": 700,
+        "fertilizerCostPerDecare": 1100,
+        "pesticideCostPerDecare": 480,
+        "irrigationCostPerDecare": 750,
+        "laborCostPerDecare": 1050
+      },
+      "expectedYieldKgPerDecare": 260,
+      "marketPricePerKg": 24
+    },
+    "domates": {
+      "cropId": "domates",
+      "costs": {
+        "seedCostPerDecare": 3200,
+        "fertilizerCostPerDecare": 2600,
+        "pesticideCostPerDecare": 1850,
+        "irrigationCostPerDecare": 1900,
+        "laborCostPerDecare": 4200
+      },
+      "expectedYieldKgPerDecare": 5500,
+      "marketPricePerKg": 4.5
+    },
+    "bugday": {
+      "cropId": "bugday",
+      "costs": {
+        "seedCostPerDecare": 850,
+        "fertilizerCostPerDecare": 1200,
+        "pesticideCostPerDecare": 420,
+        "irrigationCostPerDecare": 450,
+        "laborCostPerDecare": 950
+      },
+      "expectedYieldKgPerDecare": 420,
+      "marketPricePerKg": 11.5
+    },
+    "misir": {
+      "cropId": "misir",
+      "costs": {
+        "seedCostPerDecare": 1150,
+        "fertilizerCostPerDecare": 2100,
+        "pesticideCostPerDecare": 650,
+        "irrigationCostPerDecare": 1850,
+        "laborCostPerDecare": 1350
+      },
+      "expectedYieldKgPerDecare": 1150,
+      "marketPricePerKg": 9.2
+    },
+    "arpa": {
+      "cropId": "arpa",
+      "costs": {
+        "seedCostPerDecare": 750,
+        "fertilizerCostPerDecare": 1050,
+        "pesticideCostPerDecare": 380,
+        "irrigationCostPerDecare": 350,
+        "laborCostPerDecare": 900
+      },
+      "expectedYieldKgPerDecare": 380,
+      "marketPricePerKg": 9.8
+    },
+    "mercimek": {
+      "cropId": "mercimek",
+      "costs": {
+        "seedCostPerDecare": 900,
+        "fertilizerCostPerDecare": 550,
+        "pesticideCostPerDecare": 450,
+        "irrigationCostPerDecare": 250,
+        "laborCostPerDecare": 850
+      },
+      "expectedYieldKgPerDecare": 150,
+      "marketPricePerKg": 34
+    },
+    "seker-pancari": {
+      "cropId": "seker-pancari",
+      "costs": {
+        "seedCostPerDecare": 1400,
+        "fertilizerCostPerDecare": 2250,
+        "pesticideCostPerDecare": 950,
+        "irrigationCostPerDecare": 2100,
+        "laborCostPerDecare": 2600
+      },
+      "expectedYieldKgPerDecare": 6800,
+      "marketPricePerKg": 2.35
+    },
+    "patates": {
+      "cropId": "patates",
+      "costs": {
+        "seedCostPerDecare": 4200,
+        "fertilizerCostPerDecare": 2400,
+        "pesticideCostPerDecare": 1600,
+        "irrigationCostPerDecare": 1450,
+        "laborCostPerDecare": 2900
+      },
+      "expectedYieldKgPerDecare": 3200,
+      "marketPricePerKg": 7.2
+    },
+    "pamuk": {
+      "cropId": "pamuk",
+      "costs": {
+        "seedCostPerDecare": 1100,
+        "fertilizerCostPerDecare": 1950,
+        "pesticideCostPerDecare": 1500,
+        "irrigationCostPerDecare": 2050,
+        "laborCostPerDecare": 2450
+      },
+      "expectedYieldKgPerDecare": 480,
+      "marketPricePerKg": 27
+    },
+    "yonca": {
+      "cropId": "yonca",
+      "costs": {
+        "seedCostPerDecare": 950,
+        "fertilizerCostPerDecare": 1150,
+        "pesticideCostPerDecare": 400,
+        "irrigationCostPerDecare": 2200,
+        "laborCostPerDecare": 1600
+      },
+      "expectedYieldKgPerDecare": 1400,
+      "marketPricePerKg": 6.8
+    },
+    "kanola": {
+      "cropId": "kanola",
+      "costs": {
+        "seedCostPerDecare": 850,
+        "fertilizerCostPerDecare": 1450,
+        "pesticideCostPerDecare": 600,
+        "irrigationCostPerDecare": 650,
+        "laborCostPerDecare": 1050
+      },
+      "expectedYieldKgPerDecare": 340,
+      "marketPricePerKg": 21
+    },
+    "kuru-fasulye": {
+      "cropId": "kuru-fasulye",
+      "costs": {
+        "seedCostPerDecare": 1500,
+        "fertilizerCostPerDecare": 900,
+        "pesticideCostPerDecare": 650,
+        "irrigationCostPerDecare": 1100,
+        "laborCostPerDecare": 1900
+      },
+      "expectedYieldKgPerDecare": 280,
+      "marketPricePerKg": 55
+    },
+    "soya": {
+      "cropId": "soya",
+      "costs": {
+        "seedCostPerDecare": 800,
+        "fertilizerCostPerDecare": 800,
+        "pesticideCostPerDecare": 550,
+        "irrigationCostPerDecare": 1250,
+        "laborCostPerDecare": 1000
+      },
+      "expectedYieldKgPerDecare": 400,
+      "marketPricePerKg": 17
+    },
+    "cavdar": {
+      "cropId": "cavdar",
+      "costs": {
+        "seedCostPerDecare": 650,
+        "fertilizerCostPerDecare": 850,
+        "pesticideCostPerDecare": 250,
+        "irrigationCostPerDecare": 200,
+        "laborCostPerDecare": 800
+      },
+      "expectedYieldKgPerDecare": 260,
+      "marketPricePerKg": 9
+    },
+    "yulaf": {
+      "cropId": "yulaf",
+      "costs": {
+        "seedCostPerDecare": 700,
+        "fertilizerCostPerDecare": 900,
+        "pesticideCostPerDecare": 280,
+        "irrigationCostPerDecare": 300,
+        "laborCostPerDecare": 850
+      },
+      "expectedYieldKgPerDecare": 280,
+      "marketPricePerKg": 10
+    },
+    "kuru-sogan": {
+      "cropId": "kuru-sogan",
+      "costs": {
+        "seedCostPerDecare": 2200,
+        "fertilizerCostPerDecare": 1900,
+        "pesticideCostPerDecare": 1300,
+        "irrigationCostPerDecare": 1400,
+        "laborCostPerDecare": 3800
+      },
+      "expectedYieldKgPerDecare": 4000,
+      "marketPricePerKg": 6
+    },
+    "biber": {
+      "cropId": "biber",
+      "costs": {
+        "seedCostPerDecare": 3400,
+        "fertilizerCostPerDecare": 2500,
+        "pesticideCostPerDecare": 1900,
+        "irrigationCostPerDecare": 1900,
+        "laborCostPerDecare": 5200
+      },
+      "expectedYieldKgPerDecare": 3000,
+      "marketPricePerKg": 11
+    }
+  }
+}

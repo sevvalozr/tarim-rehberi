@@ -1,7 +1,9 @@
 import type { FieldProfile } from '@/types/field';
+import { createBook, parseFieldBook, type FieldBook } from './fieldBook';
 import { validateFieldProfile } from './validation';
 
 export const PROFILE_STORAGE_KEY = 'tarim_rehberi_field_profile_v1';
+export const FIELDS_STORAGE_KEY = 'tarim_rehberi_fields_v1';
 export const THEME_STORAGE_KEY = 'tarim_rehberi_theme_v1';
 
 export const GUEST_STORAGE_KEY = 'tarim_rehberi_guest_v1';
@@ -40,10 +42,21 @@ export function loadSavedProfile(fallback: FieldProfile): FieldProfile {
   }
 }
 
-/** Doğrulanmış tarla profilini tarayıcı depolamasına kaydeder. */
-export function saveProfile(profile: FieldProfile): void {
+/** Tarlaları okur; yoksa tek tarlalı eski kaydı (v1) deftere dönüştürür. */
+export function loadSavedBook(fallback: FieldProfile): FieldBook {
   try {
-    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    const raw = window.localStorage.getItem(FIELDS_STORAGE_KEY);
+    const book = raw ? parseFieldBook(JSON.parse(raw)) : null;
+    if (book) return book;
+  } catch {
+    // Bozuk kayıt veya erişim hatasında eski kayda / varsayılana dönülür
+  }
+  return createBook(loadSavedProfile(fallback));
+}
+
+export function saveBook(book: FieldBook): void {
+  try {
+    window.localStorage.setItem(FIELDS_STORAGE_KEY, JSON.stringify(book));
   } catch {
     // Depolama kotası doluysa veya erişim kısıtlıysa sessizce yoksay
   }

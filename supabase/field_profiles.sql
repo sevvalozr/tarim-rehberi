@@ -6,6 +6,12 @@ create table if not exists public.field_profiles (
   updated_at timestamptz not null default now()
 );
 
+-- Çoklu tarla (daha önce kurulmuş tablolara da eklenir)
+alter table public.field_profiles add column if not exists fields jsonb;
+alter table public.field_profiles drop constraint if exists field_profiles_fields_check;
+alter table public.field_profiles add constraint field_profiles_fields_check
+  check (fields is null or (jsonb_typeof(fields) = 'object' and pg_column_size(fields) < 32768));
+
 alter table public.field_profiles enable row level security;
 
 revoke all on public.field_profiles from anon;
@@ -41,3 +47,17 @@ drop trigger if exists field_profiles_updated_at on public.field_profiles;
 create trigger field_profiles_updated_at
   before update on public.field_profiles
   for each row execute function public.set_field_profiles_updated_at();
+
+-- Kullanıcının yalnızca kendi hesabını silebilmesi (tarlalar "on delete cascade" ile silinir)
+create or replace function public.delete_own_account()
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;

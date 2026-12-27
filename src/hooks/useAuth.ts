@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { deleteOwnAccount } from '@/services/profileSync';
 import { getSupabase, isSupabaseConfigured } from '@/services/supabaseClient';
 
 export interface AuthUser {
@@ -10,6 +11,7 @@ export interface AuthUser {
 /** Oturum durumunu izler. `ready` false iken oturum henüz okunmamıştır. */
 export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [recovery, setRecovery] = useState(false);
   const [ready, setReady] = useState(!isSupabaseConfigured);
 
   useEffect(() => {
@@ -21,7 +23,8 @@ export function useAuth() {
       .then((client) => {
         if (!active) return;
         // Geri çağrı içinde Supabase çağrısı yapılmaz (kilitlenme riski).
-        const { data } = client.auth.onAuthStateChange((_event, session) => {
+        const { data } = client.auth.onAuthStateChange((event, session) => {
+          if (event === 'PASSWORD_RECOVERY') setRecovery(true);
           const next = session?.user;
           setUser((prev) => {
             if (!next) return null;
@@ -50,5 +53,13 @@ export function useAuth() {
     await client.auth.signOut({ scope: 'local' });
   }, []);
 
-  return { user, ready, signOut };
+  const deleteAccount = useCallback(async () => {
+    const client = await getSupabase();
+    await deleteOwnAccount(client);
+    await client.auth.signOut({ scope: 'local' });
+  }, []);
+
+  const endRecovery = useCallback(() => setRecovery(false), []);
+
+  return { user, ready, recovery, endRecovery, signOut, deleteAccount };
 }

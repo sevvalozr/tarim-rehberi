@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { sanitizeText } from './validation';
 
-export type AuthMode = 'signIn' | 'signUp';
+/** forgot: sıfırlama bağlantısı iste, reset: yeni şifre belirle */
+export type AuthMode = 'signIn' | 'signUp' | 'forgot' | 'reset';
 
 export interface AuthFormValues {
   fullName: string;
@@ -10,6 +11,11 @@ export interface AuthFormValues {
 }
 
 const email = z.string().trim().email('Geçerli bir e-posta adresi giriniz.').max(254);
+
+const newPassword = z
+  .string()
+  .min(8, 'Şifre en az 8 karakter olmalıdır.')
+  .max(72, 'Şifre en fazla 72 karakter olabilir.');
 
 const signInSchema = z.object({
   email,
@@ -27,14 +33,18 @@ const signUpSchema = z.object({
         .max(80, 'Ad Soyad en fazla 80 karakter olabilir.')
     ),
   email,
-  password: z
-    .string()
-    .min(8, 'Şifre en az 8 karakter olmalıdır.')
-    .max(72, 'Şifre en fazla 72 karakter olabilir.'),
+  password: newPassword,
 });
 
+const SCHEMAS = {
+  signIn: signInSchema,
+  signUp: signUpSchema,
+  forgot: z.object({ email }),
+  reset: z.object({ password: newPassword }),
+};
+
 export function validateAuthForm(mode: AuthMode, values: AuthFormValues) {
-  const parsed = (mode === 'signUp' ? signUpSchema : signInSchema).safeParse(values);
+  const parsed = SCHEMAS[mode].safeParse(values);
   if (parsed.success) {
     return { data: { ...values, ...parsed.data }, errors: {} as Record<string, string> };
   }
@@ -59,6 +69,8 @@ export function translateAuthError(error: unknown): string {
     return 'E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzu kontrol edin.';
   if (/already_exists|user_already|already registered/.test(text))
     return 'Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.';
+  if (/same_password|different from the old/.test(text))
+    return 'Yeni şifre eskisinden farklı olmalıdır.';
   if (/weak_password|password should/.test(text)) return 'Şifre çok zayıf. Daha güçlü bir şifre seçin.';
   if (/email_address_not_authorized|not authorized/.test(text))
     return 'Bu adrese doğrulama e-postası gönderilemiyor. Supabase e-posta ayarlarını kontrol edin.';

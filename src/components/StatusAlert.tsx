@@ -57,7 +57,7 @@ export const StatusAlert: React.FC<StatusAlertProps> = ({
     >
       <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
       <div className="min-w-0 flex-1">
-        <h4 className="text-sm font-semibold">{title}</h4>
+        <p className="text-sm font-semibold">{title}</p>
         <p className="mt-1 text-sm opacity-90">{message}</p>
       </div>
       {onDismiss && (

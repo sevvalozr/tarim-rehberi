@@ -2,40 +2,30 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/services/supabaseClient';
 import { fetchRemoteSettings, saveRemoteSettings } from '@/services/profileSync';
 import type { FieldProfile } from '@/types/field';
-import { loadSavedProfile, loadSavedTheme, saveProfile, saveTheme } from '@/utils/storage';
+import type { FieldBook } from '@/utils/fieldBook';
+import { loadSavedBook, loadSavedTheme, saveBook, saveTheme } from '@/utils/storage';
 
 export type SyncStatus = 'guest' | 'loading' | 'synced' | 'load-error' | 'save-error';
 
 interface Options {
   userId: string | null;
-  profile: FieldProfile;
+  book: FieldBook;
   isDark: boolean;
-  setProfile: (profile: FieldProfile) => void;
+  setBook: (book: FieldBook) => void;
   setIsDark: (isDark: boolean) => void;
   fallback: FieldProfile;
-  /** Demo profilleri kullanıcının buluttaki gerçek profilinin üzerine yazılmaz. */
-  isTransient: (profile: FieldProfile) => boolean;
 }
 
 /**
  * Misafirde localStorage, oturum açıkken Supabase kullanır. İki depo karışmaz:
  * oturum açıkken localStorage'a yazılmaz, çıkışta misafir verisi geri yüklenir.
  */
-export function useSettingsSync({
-  userId,
-  profile,
-  isDark,
-  setProfile,
-  setIsDark,
-  fallback,
-  isTransient,
-}: Options) {
+export function useSettingsSync({ userId, book, isDark, setBook, setIsDark, fallback }: Options) {
   // Buluttan okuma bitmeden yazma yapılmaz; aksi halde uzak veri ezilir.
   const [loaded, setLoaded] = useState<string | null>(null);
   const [failure, setFailure] = useState<'load-error' | 'save-error' | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [saveAttempt, setSaveAttempt] = useState(0);
-  const lastRealProfile = useRef(profile);
   const previousUserId = useRef<string | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
 
@@ -45,8 +35,8 @@ export function useSettingsSync({
   userIdRef.current = userId;
 
   useEffect(() => {
-    if (!userIdRef.current) saveProfile(profile);
-  }, [profile]);
+    if (!userIdRef.current) saveBook(book);
+  }, [book]);
 
   useEffect(() => {
     if (!userIdRef.current) saveTheme(isDark);
@@ -61,7 +51,7 @@ export function useSettingsSync({
     if (!userId) {
       // Yalnızca çıkışta: önceki kullanıcının verisi ekranda kalmasın.
       if (previous) {
-        setProfile(loadSavedProfile(fallback));
+        setBook(loadSavedBook(fallback));
         setIsDark(loadSavedTheme());
       }
       return;
@@ -73,9 +63,7 @@ export function useSettingsSync({
       .then((remote) => {
         if (!active) return;
         // Yeni hesap, bu cihazdaki misafir verisiyle başlar.
-        const nextProfile = remote?.profile ?? loadSavedProfile(fallback);
-        lastRealProfile.current = nextProfile;
-        setProfile(nextProfile);
+        setBook(remote?.book ?? loadSavedBook(fallback));
         setIsDark(remote ? remote.isDark : loadSavedTheme());
         setLoaded(userId);
       })
@@ -84,23 +72,20 @@ export function useSettingsSync({
     return () => {
       active = false;
     };
-  }, [userId, attempt, fallback, setProfile, setIsDark]);
+  }, [userId, attempt, fallback, setBook, setIsDark]);
 
   useEffect(() => {
     if (!userId || loaded !== userId) return;
-    if (!isTransient(profile)) lastRealProfile.current = profile;
-    const toSave = lastRealProfile.current;
-
     // Yazmalar sıraya alınır; eski istek yenisinin üzerine yazamaz.
     queue.current = queue.current.then(async () => {
       try {
-        await saveRemoteSettings(await getSupabase(), userId, toSave, isDark);
+        await saveRemoteSettings(await getSupabase(), userId, book, isDark);
         setFailure(null);
       } catch {
         setFailure('save-error');
       }
     });
-  }, [userId, loaded, profile, isDark, isTransient, saveAttempt]);
+  }, [userId, loaded, book, isDark, saveAttempt]);
 
   const status: SyncStatus = !userId
     ? 'guest'

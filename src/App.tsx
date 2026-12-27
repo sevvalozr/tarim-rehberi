@@ -16,6 +16,7 @@ import {
   ArrowRight,
   LogIn,
   LogOut,
+  Printer,
   UserRound,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
@@ -23,10 +24,18 @@ import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import {
   loadGuestChoice,
-  loadSavedProfile,
+  loadSavedBook,
   loadSavedTheme,
   saveGuestChoice,
 } from '@/utils/storage';
+import {
+  addField,
+  getActiveField,
+  removeField,
+  renameField,
+  updateActiveProfile,
+  type FieldBook,
+} from '@/utils/fieldBook';
 import { useAuth } from '@/hooks/useAuth';
 import { useSettingsSync } from '@/hooks/useSettingsSync';
 import { buildDecisionReport, buildReportFileName } from '@/utils/report';
@@ -34,6 +43,7 @@ import {
   DashboardLayout,
   EmptyState,
   FieldProfileForm,
+  FieldSwitcher,
   FilterPill,
   MetricCard,
   RiskBadge,
@@ -64,8 +74,17 @@ const AuthModal = lazy(() =>
   import('@/components/AuthModal').then((m) => ({ default: m.AuthModal }))
 );
 
-const DEMO_LOADS = new WeakSet<FieldProfile>();
-const isDemoProfile = (profile: FieldProfile) => DEMO_LOADS.has(profile);
+const AccountModal = lazy(() =>
+  import('@/components/AccountModal').then((m) => ({ default: m.AccountModal }))
+);
+
+const PrivacyModal = lazy(() =>
+  import('@/components/PrivacyModal').then((m) => ({ default: m.PrivacyModal }))
+);
+
+const PrintReport = lazy(() =>
+  import('@/components/PrintReport').then((m) => ({ default: m.PrintReport }))
+);
 
 const CROPS = cropsData as unknown as Crop[];
 
@@ -135,24 +154,28 @@ function getWaterRiskLevel(level: WaterFootprintLevel) {
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [isDark, setIsDark] = useState<boolean>(() => loadSavedTheme());
-  const [profile, setProfile] = useState<FieldProfile>(() =>
-    loadSavedProfile(DEFAULT_PROFILE)
-  );
+  const [book, setBook] = useState<FieldBook>(() => loadSavedBook(DEFAULT_PROFILE));
+  // Demo verisi tarlalardan ayrı tutulur; kaydedilmedikçe hiçbir yere yazılmaz.
+  const [demoProfile, setDemoProfile] = useState<FieldProfile | null>(null);
+  const activeField = getActiveField(book);
+  const profile = demoProfile ?? activeField.profile;
   const [waterFilter, setWaterFilter] = useState<'Tümü' | WaterFootprintLevel>('Tümü');
   const [demoIndex, setDemoIndex] = useState<number>(0);
   const [demoLoadedMessage, setDemoLoadedMessage] = useState<string | null>(null);
 
   const [authOpen, setAuthOpen] = useState<boolean>(() => !loadGuestChoice());
   const [signingOut, setSigningOut] = useState(false);
-  const { user, ready, signOut } = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const { user, ready, recovery, endRecovery, signOut, deleteAccount } = useAuth();
   const sync = useSettingsSync({
     userId: user?.id ?? null,
-    profile,
+    book,
     isDark,
-    setProfile,
+    setBook,
     setIsDark,
     fallback: DEFAULT_PROFILE,
-    isTransient: isDemoProfile,
   });
 
   useEffect(() => {
@@ -168,21 +191,48 @@ export const App: React.FC = () => {
     setAuthOpen(false);
   }, []);
 
+  const closeDemo = useCallback(() => {
+    setDemoProfile(null);
+    setDemoLoadedMessage(null);
+  }, []);
+
+  const handleSaveProfile = useCallback(
+    (next: FieldProfile) => {
+      setBook((prev) => (demoProfile ? addField(prev, next) : updateActiveProfile(prev, next)));
+      closeDemo();
+    },
+    [demoProfile, closeDemo]
+  );
+
+  const handleAddField = useCallback(() => {
+    closeDemo();
+    setBook((prev) => addField(prev, getActiveField(prev).profile));
+    setActiveTab('field');
+  }, [closeDemo]);
+
+  const handleDeleteAccount = async () => {
+    await sync.flush();
+    await deleteAccount();
+    setAccountOpen(false);
+    closeDemo();
+  };
+
+  const finishPrinting = useCallback(() => setPrinting(false), []);
+
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
       await sync.flush();
       await signOut();
-      setDemoLoadedMessage(null);
+      closeDemo();
     } finally {
       setSigningOut(false);
     }
   };
 
   const handleLoadDemoProfile = useCallback(() => {
-    const nextProfile = { ...DEMO_PROFILES[demoIndex % DEMO_PROFILES.length] };
-    DEMO_LOADS.add(nextProfile);
-    setProfile(nextProfile);
+    const nextProfile = DEMO_PROFILES[demoIndex % DEMO_PROFILES.length];
+    setDemoProfile(nextProfile);
     setDemoIndex((prev) => (prev + 1) % DEMO_PROFILES.length);
     setDemoLoadedMessage(
       `${nextProfile.city} / ${nextProfile.district} (${nextProfile.areaDecares} da, ${nextProfile.soilType}, pH ${nextProfile.soilPh}) örnek tarla verisi yüklendi.`
@@ -229,28 +279,24 @@ export const App: React.FC = () => {
         label: 'İklim & Risk',
         shortLabel: 'İklim',
         icon: <CloudSunRain className="h-5 w-5" />,
-        badge: 'Faz 2',
       },
       {
         id: 'rotation',
         label: 'Münavebe & Komşu',
         shortLabel: 'Münavebe',
         icon: <RefreshCw className="h-5 w-5" />,
-        badge: 'Faz 3',
       },
       {
         id: 'calendar',
         label: 'Takvim & Hastalık',
         shortLabel: 'Takvim',
         icon: <CalendarDays className="h-5 w-5" />,
-        badge: 'Faz 4',
       },
       {
         id: 'finance',
         label: 'Maliyet & Sulama',
         shortLabel: 'Finans',
         icon: <Coins className="h-5 w-5" />,
-        badge: 'Faz 5',
       },
     ],
     []
@@ -277,7 +323,7 @@ export const App: React.FC = () => {
       onTabChange={setActiveTab}
       isDark={isDark}
       onToggleTheme={() => setIsDark((prev) => !prev)}
-      headerSubtitle={`${profile.city} / ${profile.district} • ${profile.areaDecares} da • ${profile.soilType} Toprak`}
+      headerSubtitle={`${demoProfile ? 'Örnek Tarla' : activeField.name}: ${profile.city} / ${profile.district} • ${profile.areaDecares} da • ${profile.soilType} Toprak`}
       headerActions={
         <>
         <button
@@ -291,13 +337,15 @@ export const App: React.FC = () => {
         </button>
         {user ? (
           <div className="flex min-w-0 items-center gap-2">
-            <span
-              className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200"
-              title={user.email}
+            <button
+              type="button"
+              onClick={() => setAccountOpen(true)}
+              className="flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-xl px-1 text-xs font-semibold text-stone-700 underline-offset-2 hover:underline dark:text-stone-200"
+              title={`Hesabım: ${user.email}`}
             >
               <UserRound className="h-4 w-4 shrink-0" />
               <span className="max-w-[9rem] truncate">{user.fullName || user.email}</span>
-            </span>
+            </button>
             <button type="button" onClick={handleSignOut} disabled={signingOut} className={AUTH_BUTTON}>
               <LogOut className="h-4 w-4 shrink-0" />
               Çıkış Yap
@@ -312,11 +360,34 @@ export const App: React.FC = () => {
         </>
       }
     >
-      {ready && !user && authOpen && (
-        <Suspense fallback={null}>
-          <AuthModal onGuest={handleContinueAsGuest} />
-        </Suspense>
-      )}
+      <Suspense fallback={null}>
+        {recovery ? (
+          <AuthModal key="recovery" recovery onClose={endRecovery} onShowPrivacy={() => setPrivacyOpen(true)} />
+        ) : (
+          ready &&
+          !user &&
+          authOpen && (
+            <AuthModal onClose={handleContinueAsGuest} onShowPrivacy={() => setPrivacyOpen(true)} />
+          )
+        )}
+        {user && accountOpen && (
+          <AccountModal
+            user={user}
+            onClose={() => setAccountOpen(false)}
+            onDelete={handleDeleteAccount}
+            onShowPrivacy={() => setPrivacyOpen(true)}
+          />
+        )}
+        {privacyOpen && <PrivacyModal onClose={() => setPrivacyOpen(false)} />}
+        {printing && (
+          <PrintReport
+            fieldName={demoProfile ? 'Örnek Tarla' : activeField.name}
+            profile={profile}
+            crops={CROPS}
+            onDone={finishPrinting}
+          />
+        )}
+      </Suspense>
 
       {(sync.status === 'load-error' || sync.status === 'save-error') && (
         <div className="mb-4 space-y-2">
@@ -346,25 +417,31 @@ export const App: React.FC = () => {
           <StatusAlert
             variant="info"
             title="Hızlı Demo Modu Aktif"
-            message={
-              user
-                ? `${demoLoadedMessage} Demo verisi hesabınızdaki kayıtlı profilin üzerine yazılmaz.`
-                : demoLoadedMessage
-            }
-            onDismiss={() => setDemoLoadedMessage(null)}
+            message={`${demoLoadedMessage} Kendi tarlalarınız değişmez. Bu bildirimi kapatınca tarlanıza dönersiniz; formu kaydederseniz demo yeni bir tarla olarak eklenir.`}
+            onDismiss={closeDemo}
           />
         </div>
+      )}
+
+      {!demoProfile && (
+        <FieldSwitcher
+          book={book}
+          onSelect={(id) => setBook((prev) => ({ ...prev, activeId: id }))}
+          onAdd={handleAddField}
+          onRename={(id, name) => setBook((prev) => renameField(prev, id, name))}
+          onRemove={(id) => setBook((prev) => removeField(prev, id))}
+        />
       )}
 
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <StatusAlert
             variant="success"
-            title="Faz 7: Veri Kalıcılığı, Çapraz Modül Senkronizasyonu ve Raporlama Aktif"
+            title={user ? 'Verileriniz hesabınızda saklanıyor' : 'Verileriniz bu tarayıcıda saklanıyor'}
             message={
               user
-                ? 'Tarla profiliniz ve tema tercihiniz hesabınızda saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
-                : 'Tarla profiliniz ve tema tercihiniz tarayıcıda güvenle saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
+                ? 'Tarlalarınız ve tema tercihiniz hesabınızda saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
+                : 'Tarlalarınız ve tema tercihiniz tarayıcıda saklanır; tüm analiz modülleri profil değişiklikleriyle anlık senkronize çalışır.'
             }
           />
 
@@ -375,17 +452,24 @@ export const App: React.FC = () => {
                   Karar Destek Modüllerine Hızlı Erişim &amp; Raporlama
                 </h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400">
-                  Aktif tarla profiliniz için analiz modüllerine geçin veya JSON özet raporu indirin.
+                  Aktif tarla profiliniz için analiz modüllerine geçin, raporu yazdırın veya veri olarak indirin.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleExportReport}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-agro-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-agro-700"
-              >
-                <Download className="h-4 w-4" />
-                Karar Raporu İndir (JSON)
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPrinting(true)}
+                  disabled={printing}
+                  className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-agro-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-agro-800"
+                >
+                  <Printer className="h-4 w-4" />
+                  Raporu Yazdır / PDF
+                </button>
+                <button type="button" onClick={handleExportReport} className={AUTH_BUTTON}>
+                  <Download className="h-4 w-4" />
+                  Karar Raporu İndir (JSON)
+                </button>
+              </div>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {navItems
@@ -458,18 +542,20 @@ export const App: React.FC = () => {
           </div>
 
           <FieldProfileForm
+            key={demoProfile ? 'demo' : activeField.id}
             initialProfile={profile}
             crops={CROPS}
-            onSave={setProfile}
+            onSave={handleSaveProfile}
           />
         </div>
       )}
 
       {activeTab === 'field' && (
         <FieldProfileForm
+            key={demoProfile ? 'demo' : activeField.id}
           initialProfile={profile}
           crops={CROPS}
-          onSave={setProfile}
+          onSave={handleSaveProfile}
         />
       )}
 
@@ -527,7 +613,7 @@ export const App: React.FC = () => {
                     />
                   </div>
 
-                  <dl className="mt-4 grid grid-cols-2 gap-3 text-xs text-stone-600 dark:text-stone-400">
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-stone-600 dark:text-stone-400">
                     <div className="flex items-center gap-1.5">
                       <Thermometer className="h-4 w-4 text-agro-600" />
                       <span>
@@ -547,7 +633,7 @@ export const App: React.FC = () => {
                     <div>
                       <span>Dönem: {crop.sowingSeason}</span>
                     </div>
-                  </dl>
+                  </div>
 
                   <p className="mt-3 text-xs text-stone-600 dark:text-stone-400">
                     <strong className="text-stone-800 dark:text-stone-200">Kardeş Bitkiler:</strong>{' '}
@@ -612,6 +698,16 @@ export const App: React.FC = () => {
           <FinanceIrrigationPanel profile={profile} crops={CROPS} />
         </Suspense>
       )}
+
+      <footer className="mt-8 border-t border-stone-200 pt-3 text-center dark:border-stone-800">
+        <button
+          type="button"
+          onClick={() => setPrivacyOpen(true)}
+          className="min-h-[44px] text-xs text-stone-600 underline dark:text-stone-400"
+        >
+          Kişisel verilerin korunması
+        </button>
+      </footer>
     </DashboardLayout>
   );
 };

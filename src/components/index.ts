@@ -6,6 +6,7 @@ export { EmptyState } from './EmptyState';
 export { FilterPill } from './FilterPill';
 export { SkeletonCard } from './SkeletonCard';
 export { FieldProfileForm } from './FieldProfileForm';
+export { FieldSwitcher } from './FieldSwitcher';
 export { ClimateRiskPanel } from './ClimateRiskPanel';
 export { CropRotationPanel } from './CropRotationPanel';
 export { CalendarDiseasePanel } from './CalendarDiseasePanel';

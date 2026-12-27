@@ -36,7 +36,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         {/* Masaüstü Sol Menü */}
         <aside className="hidden w-72 shrink-0 flex-col border-r border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900 md:flex">
           <div className="flex items-center gap-3 px-2 py-1">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-agro-600 text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-agro-700 text-white shadow-sm">
               <Sprout className="h-6 w-6" />
             </div>
             <div>
@@ -80,7 +80,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
           <div className="mt-6 rounded-2xl border border-stone-200 bg-soil-50 p-4 dark:border-stone-800 dark:bg-stone-950/60">
             <p className="text-xs font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
-              Faz 7 • Tam Entegre DSS
+              Karar Destek Sistemi
             </p>
             <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
               İklim riski, münavebe, takvim, finans, kalıcı depolama ve raporlama aktif.
@@ -92,7 +92,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
           <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur dark:border-stone-800 dark:bg-stone-900/90 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-agro-600 text-white md:hidden">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-agro-700 text-white md:hidden">
                 <Sprout className="h-5 w-5" />
               </div>
               <div className="min-w-0">

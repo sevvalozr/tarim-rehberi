@@ -37,7 +37,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <button
           type="button"
           onClick={onAction}
-          className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-agro-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-agro-700 active:bg-agro-800"
+          className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-agro-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-agro-800 active:bg-agro-900"
         >
           {actionLabel}
         </button>
