@@ -190,11 +190,12 @@ export function simulateCropFinance(
 
 export function compareCropsProfitability(
   crops: Crop[],
-  areaDecares: number
+  areaDecares: number,
+  custom: Record<string, CropEconomicsPreset> = {}
 ): FinancialSimulationResult[] {
   return crops
     .map((crop) => {
-      const preset = getCropEconomicsPreset(crop.id);
+      const preset = custom[crop.id] ?? getCropEconomicsPreset(crop.id);
       return simulateCropFinance(
         crop,
         areaDecares,

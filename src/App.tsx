@@ -19,10 +19,16 @@ import {
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
+import type { CropEconomicsPreset } from '@/types/financeIrrigation';
+import type { BackupData } from '@/utils/backup';
+import type { CustomEconomics } from '@/utils/customEconomics';
+import { downloadJson } from '@/utils/downloadJson';
 import {
   loadSavedBook,
+  loadSavedEconomics,
   loadSavedTheme,
   saveBook,
+  saveEconomics,
   saveTheme,
 } from '@/utils/storage';
 import {
@@ -35,8 +41,10 @@ import {
 } from '@/utils/fieldBook';
 import { buildDecisionReport, buildReportFileName } from '@/utils/report';
 import {
+  BackupPanel,
   DashboardLayout,
   EmptyState,
+  ErrorBoundary,
   FieldProfileForm,
   FieldSwitcher,
   FilterPill,
@@ -150,10 +158,12 @@ export const App: React.FC = () => {
   const [demoIndex, setDemoIndex] = useState<number>(0);
   const [demoLoadedMessage, setDemoLoadedMessage] = useState<string | null>(null);
 
+  const [economics, setEconomics] = useState<CustomEconomics>(loadSavedEconomics);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [printing, setPrinting] = useState(false);
 
   useEffect(() => saveBook(book), [book]);
+  useEffect(() => saveEconomics(economics), [economics]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -179,6 +189,24 @@ export const App: React.FC = () => {
     setActiveTab('field');
   }, [closeDemo]);
 
+  const handleEconomicsChange = useCallback(
+    (cropId: string, value: CropEconomicsPreset | null) =>
+      setEconomics((prev) => {
+        const next = { ...prev };
+        if (value) next[cropId] = value;
+        else delete next[cropId];
+        return next;
+      }),
+    []
+  );
+
+  const handleRestore = (data: BackupData) => {
+    closeDemo();
+    setBook(data.book);
+    setEconomics(data.economics);
+    setIsDark(data.isDark);
+  };
+
   const finishPrinting = useCallback(() => setPrinting(false), []);
 
   const handleLoadDemoProfile = useCallback(() => {
@@ -193,15 +221,7 @@ export const App: React.FC = () => {
   const handleExportReport = useCallback(() => {
     const report = buildDecisionReport(profile, CROPS);
 
-    const blob = new Blob([JSON.stringify(report, null, 2)], {
-      type: 'application/json;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = buildReportFileName(profile);
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadJson(JSON.stringify(report, null, 2), buildReportFileName(profile));
   }, [profile]);
 
   const navItems: NavItem[] = useMemo(
@@ -294,6 +314,7 @@ export const App: React.FC = () => {
             fieldName={demoProfile ? 'Örnek Tarla' : activeField.name}
             profile={profile}
             crops={CROPS}
+            customEconomics={economics}
             onDone={finishPrinting}
           />
         )}
@@ -320,12 +341,14 @@ export const App: React.FC = () => {
         />
       )}
 
+      {/* key: başka sekmeye geçince hata ekranı sıfırlanır */}
+      <ErrorBoundary key={activeTab}>
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <StatusAlert
             variant="success"
             title="Verileriniz bu tarayıcıda saklanıyor"
-            message="Tarlalarınız ve tema tercihiniz yalnızca bu cihazdaki tarayıcıda tutulur; tarayıcı verilerini temizlerseniz silinir. Kalıcı kopya için raporu indirebilirsiniz."
+            message="Tarlalarınız ve tema tercihiniz yalnızca bu cihazdaki tarayıcıda tutulur; tarayıcı verilerini temizlerseniz silinir. Tarla Profili sekmesinden yedek alabilirsiniz."
           />
 
           <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
@@ -434,12 +457,15 @@ export const App: React.FC = () => {
       )}
 
       {activeTab === 'field' && (
-        <FieldProfileForm
+        <>
+          <FieldProfileForm
             key={demoProfile ? 'demo' : activeField.id}
-          initialProfile={profile}
-          crops={CROPS}
-          onSave={handleSaveProfile}
-        />
+            initialProfile={profile}
+            crops={CROPS}
+            onSave={handleSaveProfile}
+          />
+          <BackupPanel data={{ book, economics, isDark }} onRestore={handleRestore} />
+        </>
       )}
 
       {activeTab === 'catalog' && (
@@ -578,9 +604,16 @@ export const App: React.FC = () => {
             </div>
           }
         >
-          <FinanceIrrigationPanel profile={profile} crops={CROPS} />
+          <FinanceIrrigationPanel
+            profile={profile}
+            crops={CROPS}
+            customEconomics={economics}
+            onEconomicsChange={handleEconomicsChange}
+          />
         </Suspense>
       )}
+
+      </ErrorBoundary>
 
       <footer className="mt-8 border-t border-stone-200 pt-3 text-center dark:border-stone-800">
         <button

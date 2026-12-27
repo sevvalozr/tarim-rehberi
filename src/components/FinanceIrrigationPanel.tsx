@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import type { Crop } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
+import type { CustomEconomics } from '@/utils/customEconomics';
 import type {
   CostBreakdown,
+  CropEconomicsPreset,
   CropGrowthStage,
   IrrigationMethod,
 } from '@/types/financeIrrigation';
@@ -31,6 +33,7 @@ import {
   getCropEconomicsPreset,
   simulateCropFinance,
 } from '@/utils/financeIrrigationEngine';
+import { AmountInput } from './AmountInput';
 import { FilterPill } from './FilterPill';
 import { MetricCard } from './MetricCard';
 import { RiskBadge } from './RiskBadge';
@@ -40,6 +43,9 @@ import { StatusAlert } from './StatusAlert';
 interface FinanceIrrigationPanelProps {
   profile: FieldProfile;
   crops: Crop[];
+  customEconomics: CustomEconomics;
+  /** null: ürünün hazır değerlerine dön */
+  onEconomicsChange: (cropId: string, value: CropEconomicsPreset | null) => void;
 }
 
 type SectionTab = 'all' | 'finance' | 'irrigation';
@@ -69,6 +75,8 @@ function formatDateShort(isoDate: string): string {
 export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   profile,
   crops,
+  customEconomics,
+  onEconomicsChange,
 }) => {
   const latitude = profile.latitude ?? FALLBACK_COORDS.latitude;
   const longitude = profile.longitude ?? FALLBACK_COORDS.longitude;
@@ -83,18 +91,16 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
     [crops, selectedCropId]
   );
 
-  const initialPreset = useMemo(
-    () => getCropEconomicsPreset(selectedCrop.id),
-    [selectedCrop.id]
+  const economics = useMemo(
+    () => customEconomics[selectedCrop.id] ?? getCropEconomicsPreset(selectedCrop.id),
+    [customEconomics, selectedCrop.id]
   );
-
-  const [costs, setCosts] = useState<CostBreakdown>(initialPreset.costs);
-  const [expectedYield, setExpectedYield] = useState<number>(
-    initialPreset.expectedYieldKgPerDecare
-  );
-  const [marketPrice, setMarketPrice] = useState<number>(
-    initialPreset.marketPricePerKg
-  );
+  const isCustom = selectedCrop.id in customEconomics;
+  const {
+    costs,
+    expectedYieldKgPerDecare: expectedYield,
+    marketPricePerKg: marketPrice,
+  } = economics;
   const [showComparison, setShowComparison] = useState<boolean>(true);
 
   const [growthStage, setGrowthStage] = useState<CropGrowthStage>('flowering');
@@ -104,14 +110,6 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   const [weather, setWeather] = useState<WeatherForecastData | null>(null);
   const [loadingWeather, setLoadingWeather] = useState<boolean>(true);
   const [weatherError, setWeatherError] = useState<string | null>(null);
-
-  // Sync preset when user changes selected crop
-  useEffect(() => {
-    const preset = getCropEconomicsPreset(selectedCrop.id);
-    setCosts(preset.costs);
-    setExpectedYield(preset.expectedYieldKgPerDecare);
-    setMarketPrice(preset.marketPricePerKg);
-  }, [selectedCrop.id]);
 
   const loadWeather = useCallback(
     async (forceRefresh = false) => {
@@ -152,8 +150,8 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   );
 
   const cropComparisons = useMemo(
-    () => compareCropsProfitability(crops, profile.areaDecares),
-    [crops, profile.areaDecares]
+    () => compareCropsProfitability(crops, profile.areaDecares, customEconomics),
+    [crops, profile.areaDecares, customEconomics]
   );
 
   const maxComparisonProfit = useMemo(() => {
@@ -172,20 +170,10 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
     );
   }, [weather, selectedCrop, profile.areaDecares, growthStage, irrigationMethod]);
 
-  const handleCostChange = (key: keyof CostBreakdown, raw: string) => {
-    const parsed = Number(raw);
-    setCosts((prev) => ({
-      ...prev,
-      [key]: Number.isFinite(parsed) && parsed >= 0 ? Math.min(1_000_000, parsed) : 0,
-    }));
-  };
+  const updateEconomics = (change: Partial<CropEconomicsPreset>) =>
+    onEconomicsChange(selectedCrop.id, { ...economics, ...change });
 
-  const resetPresets = () => {
-    const preset = getCropEconomicsPreset(selectedCrop.id);
-    setCosts(preset.costs);
-    setExpectedYield(preset.expectedYieldKgPerDecare);
-    setMarketPrice(preset.marketPricePerKg);
-  };
+  const resetPresets = () => onEconomicsChange(selectedCrop.id, null);
 
   return (
     <div className="space-y-6">
@@ -303,7 +291,8 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                 <button
                   type="button"
                   onClick={resetPresets}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+                  disabled={!isCustom}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Varsayılana Dön
@@ -311,7 +300,9 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
               </div>
 
               <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                {CROP_ECONOMICS_NOTE}
+                {isCustom
+                  ? 'Bu ürün için sizin girdiğiniz değerler kullanılıyor. Değerler bu tarayıcıda saklanır, karşılaştırmaya ve rapora yansır.'
+                  : CROP_ECONOMICS_NOTE}
               </p>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -321,13 +312,10 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                       <span className="font-medium text-stone-700 dark:text-stone-300">
                         {COST_LABELS[key]} (₺/da)
                       </span>
-                      <input
-                        type="number"
-                        min={0}
+                      <AmountInput
                         step={50}
                         value={costs[key]}
-                        onChange={(e) => handleCostChange(key, e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 min-h-[44px] px-3 py-2 text-sm font-medium text-stone-900 focus:border-agro-600 focus:bg-white focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                        onChange={(amount) => updateEconomics({ costs: { ...costs, [key]: amount } })}
                       />
                     </label>
                   )
@@ -337,15 +325,10 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                   <span className="font-medium text-stone-700 dark:text-stone-300">
                     Ortalama Verim (kg/da)
                   </span>
-                  <input
-                    type="number"
-                    min={0}
+                  <AmountInput
                     step={10}
                     value={expectedYield}
-                    onChange={(e) =>
-                      setExpectedYield(Math.max(0, Number(e.target.value) || 0))
-                    }
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 min-h-[44px] px-3 py-2 text-sm font-medium text-stone-900 focus:border-agro-600 focus:bg-white focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                    onChange={(amount) => updateEconomics({ expectedYieldKgPerDecare: amount })}
                   />
                 </label>
 
@@ -353,15 +336,10 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                   <span className="font-medium text-stone-700 dark:text-stone-300">
                     Piyasa Birim Fiyatı (₺/kg)
                   </span>
-                  <input
-                    type="number"
-                    min={0}
+                  <AmountInput
                     step={0.5}
                     value={marketPrice}
-                    onChange={(e) =>
-                      setMarketPrice(Math.max(0, Number(e.target.value) || 0))
-                    }
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 min-h-[44px] px-3 py-2 text-sm font-medium text-stone-900 focus:border-agro-600 focus:bg-white focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                    onChange={(amount) => updateEconomics({ marketPricePerKg: amount })}
                   />
                 </label>
               </div>

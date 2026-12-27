@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import './test/dom';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { getActiveField, type FieldBook } from './utils/fieldBook';
+import { serializeBackup } from './utils/backup';
+import { getActiveField, renameField, type FieldBook } from './utils/fieldBook';
 import { FIELDS_STORAGE_KEY } from './utils/storage';
 
 const savedBook = (): FieldBook => JSON.parse(window.localStorage.getItem(FIELDS_STORAGE_KEY)!);
@@ -56,6 +57,58 @@ describe('App', () => {
     await waitFor(() =>
       expect(savedBook().items.map((i) => i.profile.city)).toEqual(['Konya', 'Adana'])
     );
+  });
+
+  it('girilen fiyatı sekme değişince ve yeniden açılışta korur, rapora yansıtır', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    window.print = vi.fn();
+    const nav = () => within(screen.getByRole('navigation', { name: 'Ana menü' }));
+    const view = render(<App />);
+    await userEvent.click(nav().getByText('Maliyet & Sulama'));
+    const price = await screen.findByLabelText(/Piyasa Birim Fiyatı/);
+    fireEvent.change(price, { target: { value: '' } });
+    expect(price).toHaveProperty('value', '');
+    fireEvent.change(price, { target: { value: '100' } });
+    await userEvent.click(nav().getByText('Genel Bakış'));
+    view.unmount();
+
+    render(<App />);
+    await userEvent.click(button(/Yazdır/));
+    const report = await screen.findByLabelText('Yazdırılabilir karar raporu');
+    // 165 kg x 100 TL - 3400 TL gider
+    expect(within(report).getByText(/13\.100 \*/)).toBeTruthy();
+
+    await userEvent.click(nav().getByText('Maliyet & Sulama'));
+    expect(await screen.findByLabelText(/Piyasa Birim Fiyatı/)).toHaveProperty('value', '100');
+    await userEvent.click(button('Varsayılana Dön'));
+    expect(screen.getByLabelText(/Piyasa Birim Fiyatı/)).toHaveProperty('value', '38');
+    vi.unstubAllGlobals();
+  });
+
+  it('yedekten geri yükler, onaysız ya da geçersiz dosyada veriyi değiştirmez', async () => {
+    render(<App />);
+    const original = savedBook();
+    const book = renameField(original, original.activeId, 'Yedek Tarla');
+    const file = new File([serializeBackup({ book, economics: {}, isDark: true })], 'y.json', {
+      type: 'application/json',
+    });
+    await userEvent.click(
+      within(screen.getByRole('navigation', { name: 'Ana menü' })).getByText('Tarla Profili')
+    );
+    const input = screen.getByLabelText('Yedek dosyası');
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await userEvent.upload(input, file);
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(savedBook()).toEqual(original);
+
+    await userEvent.upload(input, new File(['{}'], 'x.json', { type: 'application/json' }));
+    expect(await screen.findByText(/yedeği değil/)).toBeTruthy();
+
+    confirm.mockReturnValue(true);
+    await userEvent.upload(input, file);
+    expect(await screen.findByText('1 tarla geri yüklendi.')).toBeTruthy();
+    expect(savedBook()).toEqual(book);
   });
 
   it('yazdırılabilir rapor hazırlar ve bitince kaldırır', async () => {

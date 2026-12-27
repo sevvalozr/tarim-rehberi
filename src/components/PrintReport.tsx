@@ -6,12 +6,14 @@ import type { Crop } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
 import { generateThreeYearRotationPlan, recommendGreenManures } from '@/utils/agronomyEngine';
 import { CROP_ECONOMICS_NOTE, compareCropsProfitability } from '@/utils/financeIrrigationEngine';
+import type { CustomEconomics } from '@/utils/customEconomics';
 import { buildDecisionReport } from '@/utils/report';
 
 interface PrintReportProps {
   fieldName: string;
   profile: FieldProfile;
   crops: Crop[];
+  customEconomics: CustomEconomics;
   onDone: () => void;
 }
 
@@ -19,7 +21,13 @@ const GREEN_MANURES = greenManuresData as unknown as GreenManurePlant[];
 const formatNumber = (value: number) => Math.round(value).toLocaleString('tr-TR');
 
 /** Yalnızca baskıda görünen rapor; kullanıcı yazdırma penceresinden PDF olarak kaydedebilir. */
-export const PrintReport: React.FC<PrintReportProps> = ({ fieldName, profile, crops, onDone }) => {
+export const PrintReport: React.FC<PrintReportProps> = ({
+  fieldName,
+  profile,
+  crops,
+  customEconomics,
+  onDone,
+}) => {
   const report = useMemo(() => buildDecisionReport(profile, crops), [profile, crops]);
   const previousCrop = crops.find((crop) => crop.id === profile.previousCropId);
   const plan = useMemo(
@@ -31,8 +39,14 @@ export const PrintReport: React.FC<PrintReportProps> = ({ fieldName, profile, cr
     [profile, previousCrop]
   );
   const profits = useMemo(
-    () => new Map(compareCropsProfitability(crops, profile.areaDecares).map((r) => [r.cropId, r])),
-    [crops, profile.areaDecares]
+    () =>
+      new Map(
+        compareCropsProfitability(crops, profile.areaDecares, customEconomics).map((r) => [
+          r.cropId,
+          r,
+        ])
+      ),
+    [crops, profile.areaDecares, customEconomics]
   );
 
   // StrictMode etkileri iki kez çalıştırır; yazdırma penceresi bir kez açılmalı.
@@ -77,7 +91,10 @@ export const PrintReport: React.FC<PrintReportProps> = ({ fieldName, profile, cr
                 <td>{crop.name}</td>
                 <td>{crop.rotationGroup}</td>
                 <td>{crop.waterNeedM3PerDecare}</td>
-                <td>{formatNumber(profits.get(crop.id)?.netProfitPerDecare ?? 0)}</td>
+                <td>
+                  {formatNumber(profits.get(crop.id)?.netProfitPerDecare ?? 0)}
+                  {crop.id in customEconomics && ' *'}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -108,6 +125,8 @@ export const PrintReport: React.FC<PrintReportProps> = ({ fieldName, profile, cr
       </ul>
 
       <p className="print-note">
+        {report.compatibleCrops.some((crop) => crop.id in customEconomics) &&
+          '* Sizin girdiğiniz maliyet, verim ve fiyatla hesaplandı. Diğer kâr değerleri: '}
         {CROP_ECONOMICS_NOTE} Bu rapor karar desteği içindir; toprak analizi ve uzman görüşünün yerini
         tutmaz.
       </p>

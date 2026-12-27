@@ -2,6 +2,8 @@ export { DashboardLayout, type NavItem } from './DashboardLayout';
 export { MetricCard } from './MetricCard';
 export { RiskBadge, type RiskLevel } from './RiskBadge';
 export { StatusAlert, type AlertVariant } from './StatusAlert';
+export { BackupPanel } from './BackupPanel';
+export { ErrorBoundary } from './ErrorBoundary';
 export { EmptyState } from './EmptyState';
 export { FilterPill } from './FilterPill';
 export { SkeletonCard } from './SkeletonCard';

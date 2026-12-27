@@ -20,3 +20,13 @@ Object.defineProperty(window, 'localStorage', {
 
 beforeEach(() => store.clear());
 afterEach(cleanup);
+
+// jsdom Blob.text desteklemez.
+Blob.prototype.text ??= function text(this: Blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(this);
+  });
+};
