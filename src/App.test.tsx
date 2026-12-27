@@ -99,6 +99,7 @@ describe('App', () => {
 
     fireEvent.change(seed, { target: { value: '5000' } });
     expect(button('Maliyetleri gir')).toBeTruthy();
+    expect(screen.queryByText(/Başabaş için dekardan/)).toBeNull();
     await userEvent.click(button(/kârı hesapla/));
     expect(screen.queryByRole('button', { name: 'Maliyetleri gir' })).toBeNull();
     // 3000 kg x 41,72 TL - 16500 TL gider

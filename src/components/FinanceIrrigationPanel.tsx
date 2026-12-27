@@ -430,7 +430,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                 <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
                   Yatırım Geri Dönüşü (ROI):{' '}
                   <strong className="text-stone-900 dark:text-stone-100">
-                    %{financeResult.roiPercent.toFixed(1)}
+                    {costMissing ? '—' : `%${financeResult.roiPercent.toFixed(1)}`}
                   </strong>
                 </p>
 
@@ -468,13 +468,15 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                 </ul>
               </div>
 
-              <div className="mt-5 rounded-xl bg-stone-50 p-3 text-xs text-stone-600 dark:bg-stone-800/70 dark:text-stone-300">
+              {!costMissing && (
+                <div className="mt-5 rounded-xl bg-stone-50 p-3 text-xs text-stone-600 dark:bg-stone-800/70 dark:text-stone-300">
                 Başabaş için dekardan en az{' '}
                 <strong>{financeResult.breakEvenYieldKgPerDecare.toFixed(0)} kg</strong>{' '}
                 ürün alınmalı veya satış fiyatı{' '}
                 <strong>{financeResult.breakEvenPricePerKg.toFixed(2)} ₺/kg</strong>{' '}
                 üzerinde olmalıdır.
               </div>
+              )}
             </div>
           </div>
 
