@@ -1,0 +1,72 @@
+[
+  {
+    "id": "nohut",
+    "name": "Nohut",
+    "family": "Fabaceae",
+    "waterFootprint": "Düşük",
+    "waterNeedM3PerDecare": 250,
+    "droughtTolerance": "Yüksek",
+    "minTemp": -2,
+    "optimalTemp": [18, 26],
+    "phRange": [6.0, 8.0],
+    "companionPlants": ["Buğday", "Arpa", "Mısır"],
+    "avoidPlants": ["Soğan", "Sarımsak"],
+    "greenManureAfter": "Toprağa azot bağlar; ardından tahıl ekimi önerilir."
+  },
+  {
+    "id": "aycicegi",
+    "name": "Ayçiçeği (Yağlık)",
+    "family": "Asteraceae",
+    "waterFootprint": "Orta",
+    "waterNeedM3PerDecare": 420,
+    "droughtTolerance": "Orta-Yüksek",
+    "minTemp": 2,
+    "optimalTemp": [20, 28],
+    "phRange": [6.2, 7.8],
+    "companionPlants": ["Mısır", "Salatalık"],
+    "avoidPlants": ["Patates"],
+    "greenManureAfter": "Hasat sonrası Fiğ + Yulaf karışımı önerilir."
+  },
+  {
+    "id": "domates",
+    "name": "Domates (Salçalık/Sofralık)",
+    "family": "Solanaceae",
+    "waterFootprint": "Yüksek",
+    "waterNeedM3PerDecare": 650,
+    "droughtTolerance": "Düşük",
+    "minTemp": 5,
+    "optimalTemp": [21, 29],
+    "phRange": [5.8, 7.0],
+    "companionPlants": ["Fesleğen", "Kadife Çiçeği", "Soğan"],
+    "avoidPlants": ["Patates", "Mısır", "Rezene"],
+    "greenManureAfter": "Toprak yorgunluğunu gidermek için Kışlık Bakla önerilir."
+  },
+  {
+    "id": "bugday",
+    "name": "Ekmeklik Buğday",
+    "family": "Poaceae",
+    "waterFootprint": "Düşük",
+    "waterNeedM3PerDecare": 300,
+    "droughtTolerance": "Yüksek",
+    "minTemp": -10,
+    "optimalTemp": [15, 24],
+    "phRange": [6.0, 7.5],
+    "companionPlants": ["Nohut", "Mercimek", "Yonca"],
+    "avoidPlants": ["Arpa", "Mısır"],
+    "greenManureAfter": "Anız sonrası yazlık veya güzlük Fiğ ekimi önerilir."
+  },
+  {
+    "id": "misir",
+    "name": "Dane Mısır",
+    "family": "Poaceae",
+    "waterFootprint": "Yüksek",
+    "waterNeedM3PerDecare": 720,
+    "droughtTolerance": "Düşük",
+    "minTemp": 8,
+    "optimalTemp": [22, 30],
+    "phRange": [5.8, 7.2],
+    "companionPlants": ["Fasulye", "Kabak", "Ayçiçeği"],
+    "avoidPlants": ["Domates", "Buğday"],
+    "greenManureAfter": "Topraktaki yüksek azot tüketimini dengelemek için Kışlık Bakla/Fiğ önerilir."
+  }
+]
