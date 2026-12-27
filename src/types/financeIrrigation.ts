@@ -11,6 +11,8 @@ export interface CropEconomicsPreset {
   costs: CostBreakdown;
   expectedYieldKgPerDecare: number;
   marketPricePerKg: number;
+  /** Kullanıcı kaynaksız maliyetleri kendi değerleri olarak onayladı. */
+  costConfirmed?: boolean;
 }
 
 export interface DataSource {

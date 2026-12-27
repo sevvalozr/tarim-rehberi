@@ -11,6 +11,7 @@ interface MetricCardProps {
   riskLabel?: string;
   loading?: boolean;
   className?: string;
+  action?: { label: string; onClick: () => void };
 }
 
 export const MetricCard: React.FC<MetricCardProps> = ({
@@ -23,6 +24,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   riskLabel,
   loading = false,
   className = '',
+  action,
 }) => {
   if (loading) {
     return (
@@ -70,6 +72,15 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           )}
           {riskLevel && <RiskBadge level={riskLevel} label={riskLabel} size="sm" />}
         </div>
+      )}
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="mt-3 min-h-[44px] w-full rounded-xl bg-agro-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-agro-800"
+        >
+          {action.label}
+        </button>
       )}
     </article>
   );

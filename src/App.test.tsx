@@ -85,6 +85,27 @@ describe('App', () => {
     vi.unstubAllGlobals();
   });
 
+  it('kaynaksız maliyette kârı yalnızca onaydan sonra gösterir', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    render(<App />);
+    await userEvent.click(
+      within(screen.getByRole('navigation', { name: 'Ana menü' })).getByText('Maliyet & Sulama')
+    );
+    const seed = await screen.findByLabelText(/Tohum \/ Fide/);
+    await userEvent.selectOptions(screen.getByDisplayValue('Nohut'), 'biber');
+    Element.prototype.scrollIntoView = vi.fn();
+    await userEvent.click(button('Maliyetleri gir'));
+    expect(document.activeElement).toBe(seed);
+
+    fireEvent.change(seed, { target: { value: '5000' } });
+    expect(button('Maliyetleri gir')).toBeTruthy();
+    await userEvent.click(button(/kârı hesapla/));
+    expect(screen.queryByRole('button', { name: 'Maliyetleri gir' })).toBeNull();
+    // 3000 kg x 41,72 TL - 16500 TL gider
+    expect(screen.getAllByText(/108\.660/).length).toBeGreaterThan(0);
+    vi.unstubAllGlobals();
+  });
+
   it('yedekten geri yükler, onaysız ya da geçersiz dosyada veriyi değiştirmez', async () => {
     render(<App />);
     const original = savedBook();

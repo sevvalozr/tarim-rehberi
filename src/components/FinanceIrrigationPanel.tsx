@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Calculator,
@@ -184,6 +184,12 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   const updateEconomics = (change: Partial<CropEconomicsPreset>) =>
     onEconomicsChange(selectedCrop.id, { ...economics, ...change });
 
+  const costFormRef = useRef<HTMLDivElement>(null);
+  const focusCostForm = () => {
+    costFormRef.current?.scrollIntoView({ block: 'center' });
+    costFormRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  };
+
   const resetPresets = () => onEconomicsChange(selectedCrop.id, null);
 
   return (
@@ -254,14 +260,17 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
             />
             <MetricCard
               title="Tahmini Net Kâr"
-              value={costMissing ? 'Maliyet girin' : `${formatCurrency(financeResult.netProfitPerDecare)} ₺`}
+              value={costMissing ? '—' : `${formatCurrency(financeResult.netProfitPerDecare)} ₺`}
               unit={costMissing ? undefined : '/ da'}
               subtitle={
                 costMissing
-                  ? 'Bu ürün için güvenilir maliyet kaynağı yok'
+                  ? 'Hesap için kendi maliyetlerinizi girin'
                   : `Tarla Toplamı: ${formatCurrency(financeResult.netProfitForField)} ₺`
               }
               icon={<TrendingUp className="h-5 w-5" />}
+              action={
+                costMissing ? { label: 'Maliyetleri gir', onClick: focusCostForm } : undefined
+              }
               riskLevel={
                 costMissing
                   ? undefined
@@ -283,17 +292,25 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
             />
             <MetricCard
               title="Başabaş Noktası"
-              value={`${financeResult.breakEvenYieldKgPerDecare.toFixed(0)} kg`}
-              unit="/ da"
-              subtitle={`Başabaş Fiyat: ${financeResult.breakEvenPricePerKg.toFixed(2)} ₺/kg`}
+              value={costMissing ? '—' : `${financeResult.breakEvenYieldKgPerDecare.toFixed(0)} kg`}
+              unit={costMissing ? undefined : '/ da'}
+              subtitle={
+                costMissing
+                  ? 'Maliyet girilince hesaplanır'
+                  : `Başabaş Fiyat: ${financeResult.breakEvenPricePerKg.toFixed(2)} ₺/kg`
+              }
               icon={<Scale className="h-5 w-5" />}
               riskLevel={
-                expectedYield >= financeResult.breakEvenYieldKgPerDecare
+                costMissing
+                  ? undefined
+                  : expectedYield >= financeResult.breakEvenYieldKgPerDecare
                   ? 'low'
                   : 'high'
               }
               riskLabel={
-                expectedYield >= financeResult.breakEvenYieldKgPerDecare
+                costMissing
+                  ? undefined
+                  : expectedYield >= financeResult.breakEvenYieldKgPerDecare
                   ? 'Eşik Üstü'
                   : 'Eşik Altı'
               }
@@ -320,7 +337,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
 
               <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                 {costMissing
-                  ? 'Bu ürünün maliyetleri tahmindir, kaynak bulunamadı. Kârı görmek için kendi maliyetlerinizi girin.'
+                  ? 'Bu ürünün maliyetleri tahmindir, kaynak bulunamadı. Kutulara kendi maliyetlerinizi yazın, sonra "Kârı hesapla" düğmesine basın.'
                   : isCustom
                   ? 'Bu ürün için sizin girdiğiniz değerler kullanılıyor. Değerler bu tarayıcıda saklanır, karşılaştırmaya ve rapora yansır.'
                   : CROP_ECONOMICS_NOTE}
@@ -354,7 +371,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                 </details>
               )}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div ref={costFormRef} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {(Object.keys(COST_LABELS) as Array<keyof CostBreakdown>).map(
                   (key) => (
                     <label key={key} className="block text-xs">
@@ -392,6 +409,16 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                   />
                 </label>
               </div>
+
+              {costMissing && (
+                <button
+                  type="button"
+                  onClick={() => updateEconomics({ costConfirmed: true })}
+                  className="mt-4 min-h-[44px] w-full rounded-xl bg-agro-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-agro-800"
+                >
+                  Maliyetlerim bunlar, kârı hesapla
+                </button>
+              )}
             </div>
 
             {/* Cost Breakdown Bar */}
@@ -479,8 +506,8 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                 {cropsWithoutCost.length > 0 && (
                   <p className="text-xs text-stone-600 dark:text-stone-400">
                     Maliyet kaynağı olmadığı için listede yok:{' '}
-                    {cropsWithoutCost.map((crop) => crop.name).join(', ')}. Maliyetini girdiğiniz ürün
-                    listeye eklenir.
+                    {cropsWithoutCost.map((crop) => crop.name).join(', ')}. Maliyetini girip
+                    hesapladığınız ürün listeye eklenir.
                   </p>
                 )}
                 {cropComparisons.map((item) => {

@@ -17,6 +17,7 @@ const presetSchema = z.object({
   }),
   expectedYieldKgPerDecare: amount,
   marketPricePerKg: amount,
+  costConfirmed: z.boolean().optional(),
 });
 
 /** Depodan veya yedekten gelen değerleri doğrular; bozuk kayıtları eler. */

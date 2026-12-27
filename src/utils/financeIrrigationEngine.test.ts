@@ -150,12 +150,11 @@ describe('financeIrrigationEngine - Smart Irrigation Calculator', () => {
 });
 
 describe('needsCostInput', () => {
-  it('kaynaksız maliyette kullanıcı girişi ister, girilince istemez', () => {
+  it('kaynaksız maliyette kullanıcı onayı ister', () => {
     const preset = getCropEconomicsPreset('biber');
     expect(needsCostInput('bugday')).toBe(false);
     expect(needsCostInput('biber')).toBe(true);
     expect(needsCostInput('biber', { biber: { ...preset, marketPricePerKg: 50 } })).toBe(true);
-    const costs = { ...preset.costs, laborCostPerDecare: 9000 };
-    expect(needsCostInput('biber', { biber: { ...preset, costs } })).toBe(false);
+    expect(needsCostInput('biber', { biber: { ...preset, costConfirmed: true } })).toBe(false);
   });
 });

@@ -98,17 +98,12 @@ export function getCropEconomicsPreset(cropId: string): CropEconomicsPreset {
   };
 }
 
-/** Maliyetin kaynağı yoksa ve kullanıcı da girmediyse kâr gösterilmez. */
+/** Maliyetin kaynağı yoksa kâr, kullanıcı kendi maliyetlerini onaylayana kadar gösterilmez. */
 export function needsCostInput(
   cropId: string,
   custom: Record<string, CropEconomicsPreset> = {}
 ): boolean {
-  if (CROP_ECONOMICS_PRESETS[cropId]?.sources.cost) return false;
-  const preset = getCropEconomicsPreset(cropId).costs;
-  const costs = custom[cropId]?.costs ?? preset;
-  return (Object.keys(preset) as Array<keyof CostBreakdown>).every(
-    (key) => costs[key] === preset[key]
-  );
+  return !CROP_ECONOMICS_PRESETS[cropId]?.sources.cost && !custom[cropId]?.costConfirmed;
 }
 
 /** Ürünün beklenen verimine göre ton başına su ihtiyacı (m³/ton). */
