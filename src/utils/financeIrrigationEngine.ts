@@ -236,6 +236,12 @@ export function getCropEconomicsPreset(cropId: string): CropEconomicsPreset {
   };
 }
 
+/** Ürünün beklenen verimine göre ton başına su ihtiyacı (m³/ton). */
+export function estimateWaterPerTon(crop: Pick<Crop, 'id' | 'waterNeedM3PerDecare'>): number {
+  const yieldTons = getCropEconomicsPreset(crop.id).expectedYieldKgPerDecare / 1000;
+  return Math.round(crop.waterNeedM3PerDecare / yieldTons);
+}
+
 export function simulateCropFinance(
   crop: Crop,
   areaDecares: number,

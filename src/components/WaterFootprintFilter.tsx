@@ -13,6 +13,7 @@ import {
   evaluateCropClimateCompatibility,
   type WeatherForecastData,
 } from '@/services/weatherService';
+import { estimateWaterPerTon } from '@/utils/financeIrrigationEngine';
 import { EmptyState } from './EmptyState';
 import { FilterPill } from './FilterPill';
 import { RiskBadge, type RiskLevel } from './RiskBadge';
@@ -40,14 +41,6 @@ function getDroughtRiskLevel(tolerance: DroughtToleranceLevel): RiskLevel {
   if (tolerance === 'Yüksek' || tolerance === 'Orta-Yüksek') return 'low';
   if (tolerance === 'Orta') return 'medium';
   return 'high';
-}
-
-/**
- * Dekar başına su ihtiyacını (m³/da) ve ürün bazlı yaklaşık ton başına su ayak izini (m³/ton) hesaplar.
- */
-function estimateM3PerTon(waterNeedM3PerDecare: number): number {
-  // Ortalama 0.45 ton/dekar verim varsayımıyla karar destek amaçlı yaklaşık m³/ton göstergesi
-  return Math.round(waterNeedM3PerDecare / 0.45);
 }
 
 export const WaterFootprintFilter: React.FC<WaterFootprintFilterProps> = ({
@@ -122,7 +115,7 @@ export const WaterFootprintFilter: React.FC<WaterFootprintFilterProps> = ({
             const climateFit = weather
               ? evaluateCropClimateCompatibility(crop, weather)
               : null;
-            const m3PerTon = estimateM3PerTon(crop.waterNeedM3PerDecare);
+            const m3PerTon = estimateWaterPerTon(crop);
 
             return (
               <article

@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Droplets, Ruler, FlaskConical, Save, RotateCcw } from 'lucide-react';
 import { SOIL_TYPES, WATER_SOURCES, type FieldProfile } from '@/types/field';
 import type { Crop } from '@/types/crop';
 import { validateFieldProfile } from '@/utils/validation';
+import { findFieldLocation } from '@/services/geocodingService';
 import { StatusAlert } from './StatusAlert';
 
 interface FieldProfileFormProps {
@@ -45,14 +46,29 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
   const [form, setForm] = useState<FormState>(() => toFormState(initialProfile));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedNotice, setSavedNotice] = useState(false);
+  const [approximate, setApproximate] = useState(false);
+  const [locating, setLocating] = useState(false);
+  // Konum aranırken profil değişirse (ör. demo yükleme) eski sonuç uygulanmaz.
+  const requestId = useRef(0);
 
   useEffect(() => {
+    requestId.current += 1;
+    setLocating(false);
     setForm(toFormState(initialProfile));
     setErrors({});
+    return () => {
+      requestId.current += 1;
+    };
   }, [initialProfile]);
 
   const handleChange = <K extends keyof FormState>(field: K, value: FormState[K]) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    // Yer değişince eski koordinat geçersizdir; kayıtta yeniden bulunur.
+    const placeChanged = field === 'city' || field === 'district';
+    setForm((prev) => ({
+      ...prev,
+      ...(placeChanged && { latitude: '', longitude: '' }),
+      [field]: value,
+    }));
     setSavedNotice(false);
     if (errors[field]) {
       setErrors((prev) => {
@@ -63,7 +79,7 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
     }
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const result = validateFieldProfile(form);
 
@@ -74,8 +90,31 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
     }
 
     setErrors({});
+    let profile = result.data;
+    let isApproximate = false;
+
+    if (profile.latitude === undefined || profile.longitude === undefined) {
+      const id = ++requestId.current;
+      setLocating(true);
+      setSavedNotice(false);
+      let failure = 'İl/ilçe bulunamadı. Yazımı kontrol edin veya koordinatı elle girin.';
+      const location = await findFieldLocation(profile.city, profile.district).catch(() => {
+        failure = 'Konum servisine ulaşılamadı. Tekrar deneyin veya koordinatı elle girin.';
+        return null;
+      });
+      if (id !== requestId.current) return;
+      setLocating(false);
+      if (!location) {
+        setErrors({ latitude: failure });
+        return;
+      }
+      profile = { ...profile, latitude: location.latitude, longitude: location.longitude };
+      isApproximate = location.precision === 'province';
+    }
+
+    setApproximate(isApproximate);
     setSavedNotice(true);
-    onSave(result.data);
+    onSave(profile);
   };
 
   const handleReset = () => {
@@ -119,12 +158,16 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
         <StatusAlert
           variant="success"
           title="Tarla profili doğrulandı ve güncellendi"
-          message={`${form.city} / ${form.district} için ${form.areaDecares} dekar tarla bilgileri kaydedildi.`}
+          message={`${form.city} / ${form.district} için ${form.areaDecares} dekar tarla bilgileri kaydedildi.${
+            approximate
+              ? ' İlçe konumu bulunamadığı için il merkezi kullanıldı; daha doğru sonuç için koordinatı elle girebilirsiniz.'
+              : ''
+          }`}
           onDismiss={() => setSavedNotice(false)}
         />
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <fieldset disabled={locating} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="field-city"
@@ -268,7 +311,7 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
             step="0.0001"
             value={form.latitude}
             onChange={(e) => handleChange('latitude', e.target.value)}
-            placeholder="37.7167"
+            placeholder="Boşsa ilçeden bulunur"
             className={`${inputBase} ${fieldBorder('latitude')}`}
           />
           {errors.latitude && <p className="mt-1 text-xs text-rose-600">{errors.latitude}</p>}
@@ -287,7 +330,7 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
             step="0.0001"
             value={form.longitude}
             onChange={(e) => handleChange('longitude', e.target.value)}
-            placeholder="33.5500"
+            placeholder="Boşsa ilçeden bulunur"
             className={`${inputBase} ${fieldBorder('longitude')}`}
           />
           {errors.longitude && <p className="mt-1 text-xs text-rose-600">{errors.longitude}</p>}
@@ -317,12 +360,13 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
             <p className="mt-1 text-xs text-rose-600">{errors.previousCropId}</p>
           )}
         </div>
-      </div>
+      </fieldset>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
         <button
           type="button"
           onClick={handleReset}
+          disabled={locating}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
         >
           <RotateCcw className="h-4 w-4" />
@@ -330,10 +374,11 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
         </button>
         <button
           type="submit"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-agro-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-agro-700 active:bg-agro-800"
+          disabled={locating}
+          className="disabled:opacity-50 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-agro-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-agro-700 active:bg-agro-800"
         >
           <Save className="h-4 w-4" />
-          Tarla Profilini Kaydet
+          {locating ? 'Konum bulunuyor...' : 'Tarla Profilini Kaydet'}
         </button>
       </div>
     </form>
