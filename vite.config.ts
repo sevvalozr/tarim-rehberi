@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 export default defineConfig({
+  // Göreli yol: site GitHub Pages'te /tarim-rehberi/ altında, yerelde kökte çalışır.
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {
