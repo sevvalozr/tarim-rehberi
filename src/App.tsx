@@ -34,6 +34,7 @@ import {
   getActiveField,
   removeField,
   renameField,
+  updateActivePlanting,
   updateActiveProfile,
   type FieldBook,
 } from '@/utils/fieldBook';
@@ -52,6 +53,7 @@ import {
   RiskBadge,
   SkeletonCard,
   StatusAlert,
+  TodayPanel,
   type NavItem,
 } from '@/components';
 
@@ -350,6 +352,21 @@ export const App: React.FC = () => {
         />
       )}
 
+      {activeTab === 'overview' && (
+        <TodayPanel
+          key={demoProfile ? 'demo' : activeField.id}
+          profile={profile}
+          crops={CROPS}
+          planting={demoProfile ? undefined : activeField.planting}
+          onPlantingChange={
+            demoProfile
+              ? undefined
+              : (planting) => setBook((prev) => updateActivePlanting(prev, planting))
+          }
+          onNavigate={setActiveTab}
+        />
+      )}
+
       {!demoProfile && (
         <FieldSwitcher
           book={book}
@@ -597,7 +614,12 @@ export const App: React.FC = () => {
             </div>
           }
         >
-          <CalendarDiseasePanel profile={profile} crops={CROPS} />
+          <CalendarDiseasePanel
+            key={demoProfile ? 'demo' : activeField.id}
+            profile={profile}
+            crops={CROPS}
+            planting={demoProfile ? undefined : activeField.planting}
+          />
         </Suspense>
       )}
 

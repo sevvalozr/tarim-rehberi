@@ -2,7 +2,7 @@
 import './test/dom';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { serializeBackup } from './utils/backup';
 import { getActiveField, renameField, type FieldBook } from './utils/fieldBook';
@@ -12,6 +12,34 @@ const savedBook = (): FieldBook => JSON.parse(window.localStorage.getItem(FIELDS
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
 
 describe('App', () => {
+  // Açılış sayfası hava durumu ister; testler gerçek ağa çıkmamalı
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+  });
+
+  it('ekim kaydını saklar, sıradaki işi gösterir ve takvimi onunla açar', async () => {
+    const view = render(<App />);
+    expect(await screen.findByText(/Hava durumu alınamadı/)).toBeTruthy();
+    await userEvent.selectOptions(screen.getByLabelText('Ekili ürün'), 'nohut');
+    await userEvent.click(button('Ekimi Kaydet'));
+    expect(screen.getByRole('heading', { name: 'Ekim / Dikim' })).toBeTruthy();
+    const { planting } = getActiveField(savedBook());
+    expect(planting?.cropId).toBe('nohut');
+
+    // Profil kaydı ekimi silmemeli
+    await userEvent.click(button('Tarla Profilini Kaydet'));
+    view.unmount();
+    render(<App />);
+    expect(getActiveField(savedBook()).planting).toEqual(planting);
+
+    await userEvent.click(button('Tüm takvim'));
+    expect(await screen.findByLabelText('Planlanan Ekim Tarihi')).toHaveProperty(
+      'value',
+      planting?.sowingDate
+    );
+    expect(screen.getByLabelText('Takip Edilecek Ürün')).toHaveProperty('value', 'nohut');
+  });
+
   it('kayıtlı tarla ve temayı yeniden açılışta korur', async () => {
     const view = render(<App />);
     await userEvent.click(button('Koyu temaya geç'));

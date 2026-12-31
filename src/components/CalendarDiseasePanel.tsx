@@ -21,6 +21,8 @@ import {
   evaluateDiseaseWarnings,
   generateCropCareSchedule,
 } from '@/utils/calendarDiseaseEngine';
+import type { Planting } from '@/utils/fieldBook';
+import { toLocalIsoDate } from '@/utils/todayBrief';
 import { FilterPill } from './FilterPill';
 import { MetricCard } from './MetricCard';
 import { RiskBadge } from './RiskBadge';
@@ -30,6 +32,8 @@ import { StatusAlert } from './StatusAlert';
 interface CalendarDiseasePanelProps {
   profile: FieldProfile;
   crops: Crop[];
+  /** Tarladaki ekim kaydı; takvim bu ürün ve tarihle açılır */
+  planting?: Planting;
 }
 
 type SectionFilter = 'all' | 'calendar' | 'disease';
@@ -37,7 +41,7 @@ type SectionFilter = 'all' | 'calendar' | 'disease';
 const FALLBACK_COORDS = { latitude: 37.7167, longitude: 33.55 };
 
 function getTodayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalIsoDate(new Date());
 }
 
 function getStageIcon(stageId: CareStageType) {
@@ -58,17 +62,21 @@ function getStageIcon(stageId: CareStageType) {
 export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
   profile,
   crops,
+  planting,
 }) => {
   const latitude = profile.latitude ?? FALLBACK_COORDS.latitude;
   const longitude = profile.longitude ?? FALLBACK_COORDS.longitude;
 
   const [selectedCropId, setSelectedCropId] = useState<string>(
-    crops[0]?.id ?? 'nohut'
+    planting?.cropId ?? crops[0]?.id ?? 'nohut'
   );
   const [plannedSowingDate, setPlannedSowingDate] = useState<string>(
-    getTodayIsoDate
+    planting?.sowingDate ?? getTodayIsoDate
   );
-  const [applyAutoShift, setApplyAutoShift] = useState<boolean>(true);
+  const [applyAutoShift, setApplyAutoShift] = useState<boolean>(
+    // Yapılmış ekim ertelenemez
+    !planting || planting.sowingDate > getTodayIsoDate()
+  );
   const [sectionFilter, setSectionFilter] = useState<SectionFilter>('all');
 
   const [weather, setWeather] = useState<WeatherForecastData | null>(null);

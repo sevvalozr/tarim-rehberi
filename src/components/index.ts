@@ -1,5 +1,6 @@
 export { DashboardLayout, type NavItem } from './DashboardLayout';
 export { CropArt } from './CropArt';
+export { TodayPanel } from './TodayPanel';
 export { OverviewHero } from './OverviewHero';
 export { MetricCard } from './MetricCard';
 export { RiskBadge, type RiskLevel } from './RiskBadge';

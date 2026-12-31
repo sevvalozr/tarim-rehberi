@@ -4,10 +4,18 @@ import { sanitizeText, validateFieldProfile } from './validation';
 export const MAX_FIELDS = 20;
 const MAX_NAME_LENGTH = 40;
 
+/** Tarlada şu an ekili olan ürün */
+export interface Planting {
+  cropId: string;
+  /** YYYY-AA-GG */
+  sowingDate: string;
+}
+
 export interface SavedField {
   id: string;
   name: string;
   profile: FieldProfile;
+  planting?: Planting;
 }
 
 /** Kullanıcının tarlaları; `items` hiçbir zaman boş değildir. */
@@ -40,6 +48,29 @@ export function updateActiveProfile(book: FieldBook, profile: FieldProfile): Fie
     ...book,
     items: book.items.map((item) => (item.id === id ? { ...item, profile } : item)),
   };
+}
+
+/** Etkin tarlanın ekim kaydını değiştirir; `undefined` kaydı siler. */
+export function updateActivePlanting(book: FieldBook, planting: Planting | undefined): FieldBook {
+  const { id } = getActiveField(book);
+  return {
+    ...book,
+    items: book.items.map((item) => {
+      if (item.id !== id) return item;
+      const { planting: _previous, ...rest } = item;
+      return planting ? { ...rest, planting } : rest;
+    }),
+  };
+}
+
+function parsePlanting(input: unknown): Planting | undefined {
+  const { cropId, sowingDate } = (input ?? {}) as Partial<Planting>;
+  if (typeof cropId !== 'string' || !/^[a-z0-9-]{1,40}$/.test(cropId)) return undefined;
+  if (typeof sowingDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(sowingDate)) return undefined;
+  // 31 Şubat gibi olmayan günleri de eler
+  const date = new Date(`${sowingDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== sowingDate) return undefined;
+  return { cropId, sowingDate };
 }
 
 /** Yeni tarlayı ekleyip etkin yapar; sınır doluysa defteri değiştirmez. */
@@ -82,7 +113,13 @@ export function parseFieldBook(input: unknown): FieldBook | null {
     const { data } = validateFieldProfile(entry?.profile);
     if (typeof id !== 'string' || !/^[a-z0-9]{1,40}$/.test(id) || seen.has(id) || !data) continue;
     seen.add(id);
-    items.push({ id, name: cleanName(entry?.name, `Tarla ${items.length + 1}`), profile: data });
+    const planting = parsePlanting(entry?.planting);
+    items.push({
+      id,
+      name: cleanName(entry?.name, `Tarla ${items.length + 1}`),
+      profile: data,
+      ...(planting && { planting }),
+    });
   }
   if (items.length === 0) return null;
 
