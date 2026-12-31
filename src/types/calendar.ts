@@ -14,15 +14,14 @@ export interface CareTimelineStage {
   weekNumber: number;
   startDate: string; // YYYY-MM-DD
   endDate: string;   // YYYY-MM-DD
-  shiftedStartDate?: string;
-  shiftedEndDate?: string;
   statusNote: string;
 }
 
 export interface WeatherScheduleShift {
   shouldShift: boolean;
   shiftDays: number;
-  reasonType: 'none' | 'frost' | 'heavy-rain' | 'both';
+  /** past: ekim yapılmış, out-of-range: 7 günlük tahmin ekim gününü kapsamıyor */
+  reasonType: 'none' | 'past' | 'out-of-range' | 'frost' | 'heavy-rain' | 'both';
   severity: Extract<RiskLevel, 'low' | 'medium' | 'high'>;
   title: string;
   message: string;
@@ -32,12 +31,24 @@ export interface WeatherScheduleShift {
   triggerDates: string[];
 }
 
+/**
+ * Hasat tarihinin dayanağı.
+ * observed: ildeki gözlem, other-provinces: gözlem yapılan diğer iller,
+ * publication: araştırma enstitüsü yayını, days: yalnızca gün sayısı
+ */
+export type HarvestBasis = 'observed' | 'other-provinces' | 'publication' | 'days';
+
 export interface CropCareSchedule {
   cropId: string;
   cropName: string;
   plannedSowingDate: string;
   effectiveSowingDate: string;
+  /** Hasat döneminin ilk günü */
   estimatedHarvestDate: string;
+  harvestBasis: HarvestBasis;
+  harvestNote: string;
+  /** Ekim tarihi ürünün bilinen ekim döneminin belirgin dışındaysa uyarı */
+  sowingNote: string | null;
   totalWeeks: number;
   shift: WeatherScheduleShift;
   stages: CareTimelineStage[];

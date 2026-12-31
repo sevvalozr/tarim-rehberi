@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { Crop } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
-import type { CareStageType } from '@/types/calendar';
+import type { CareStageType, HarvestBasis } from '@/types/calendar';
 import {
   fetchWeatherForecast,
   type WeatherForecastData,
@@ -21,6 +21,7 @@ import {
   evaluateDiseaseWarnings,
   generateCropCareSchedule,
 } from '@/utils/calendarDiseaseEngine';
+import { formatDateRange, getCropPeriod } from '@/utils/cropPeriods';
 import type { Planting } from '@/utils/fieldBook';
 import { toLocalIsoDate } from '@/utils/todayBrief';
 import { FilterPill } from './FilterPill';
@@ -37,6 +38,13 @@ interface CalendarDiseasePanelProps {
 }
 
 type SectionFilter = 'all' | 'calendar' | 'disease';
+
+const HARVEST_BASIS_LABEL: Record<HarvestBasis, string> = {
+  observed: 'İl gözlemi',
+  'other-provinces': 'Başka illerin gözlemi',
+  publication: 'Araştırma yayını',
+  days: 'Tahmin',
+};
 
 const FALLBACK_COORDS = { latitude: 37.7167, longitude: 33.55 };
 
@@ -120,10 +128,15 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
         selectedCrop,
         plannedSowingDate,
         weather,
-        applyAutoShift
+        applyAutoShift,
+        profile.city
       ),
-    [selectedCrop, plannedSowingDate, weather, applyAutoShift]
+    [selectedCrop, plannedSowingDate, weather, applyAutoShift, profile.city]
   );
+  const harvestStage = schedule.stages[schedule.stages.length - 1];
+  const sources = getCropPeriod(selectedCrop.id).sources;
+  const isPast = schedule.shift.reasonType === 'past';
+  const shiftUnknown = !weather || schedule.shift.reasonType === 'out-of-range';
 
   const diseaseWarnings = useMemo(
     () => (weather ? evaluateDiseaseWarnings(weather, selectedCrop) : []),
@@ -191,7 +204,7 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
           >
             {crops.map((crop) => (
               <option key={crop.id} value={crop.id}>
-                {crop.name} ({crop.growthDays} gün)
+                {crop.name}
               </option>
             ))}
           </select>
@@ -208,7 +221,7 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
             id="phase4-sowing-date"
             type="date"
             value={plannedSowingDate}
-            onChange={(e) => setPlannedSowingDate(e.target.value)}
+            onChange={(e) => e.target.value && setPlannedSowingDate(e.target.value)}
             className="mt-1.5 w-full min-h-[44px] rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:border-agro-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
           />
         </div>
@@ -229,41 +242,55 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Etkili Ekim Tarihi"
-          value={schedule.effectiveSowingDate}
+          value={formatDateRange(schedule.effectiveSowingDate, schedule.effectiveSowingDate)}
           subtitle={
             schedule.shift.shouldShift && applyAutoShift
-              ? `Planlanan: ${schedule.plannedSowingDate}`
+              ? `Planlanan: ${formatDateRange(schedule.plannedSowingDate, schedule.plannedSowingDate)}`
               : selectedCrop.sowingSeason
           }
           icon={<CalendarDays className="h-5 w-5" />}
-          riskLevel={schedule.shift.shouldShift ? 'medium' : 'low'}
+          riskLevel={schedule.shift.shouldShift || schedule.sowingNote ? 'medium' : 'low'}
           riskLabel={
-            schedule.shift.shouldShift
-              ? `+${schedule.shift.shiftDays} Gün Ötelendi`
-              : 'Tarih Uygun'
+            schedule.sowingNote
+              ? 'Dönem Dışı'
+              : schedule.shift.shouldShift
+                ? `+${schedule.shift.shiftDays} Gün ${applyAutoShift ? 'Ötelendi' : 'Öneriliyor'}`
+                : 'Tarih Uygun'
           }
         />
         <MetricCard
-          title="Tahmini Hasat"
-          value={schedule.estimatedHarvestDate}
-          subtitle={`${schedule.totalWeeks} haftalık gelişim döngüsü`}
+          title={harvestStage.title}
+          value={formatDateRange(harvestStage.startDate, harvestStage.endDate)}
+          subtitle={`Ekimden yaklaşık ${schedule.totalWeeks} hafta sonra`}
           icon={<Wheat className="h-5 w-5" />}
-          riskLevel="low"
-          riskLabel={`${selectedCrop.growthDays} Gün`}
+          riskLevel={schedule.harvestBasis === 'days' ? 'info' : 'low'}
+          riskLabel={HARVEST_BASIS_LABEL[schedule.harvestBasis]}
         />
         <MetricCard
           title="Hava Öteleme Uyarısı"
           value={
-            schedule.shift.shouldShift ? `+${schedule.shift.shiftDays} Gün` : 'Yok'
+            schedule.shift.shouldShift
+              ? `+${schedule.shift.shiftDays} Gün`
+              : isPast
+                ? 'Gerekmiyor'
+                : shiftUnknown
+                  ? 'Belli Değil'
+                  : 'Yok'
           }
           subtitle={
             schedule.shift.shouldShift
               ? `Etkilenen: ${schedule.shift.affectedActions.join(', ')}`
-              : 'Soğuk veya aşırı yağış yok'
+              : isPast
+                ? 'Ekim yapılmış'
+                : shiftUnknown
+                  ? 'Tahmin ekim gününü kapsamıyor'
+                  : 'Soğuk veya aşırı yağış yok'
           }
           icon={<ShieldAlert className="h-5 w-5" />}
-          riskLevel={schedule.shift.severity}
-          riskLabel={schedule.shift.shouldShift ? 'Öteleme Önerisi' : 'Güvenli'}
+          riskLevel={shiftUnknown ? 'info' : schedule.shift.severity}
+          riskLabel={
+            schedule.shift.shouldShift ? 'Öteleme Önerisi' : isPast ? 'Ekildi' : shiftUnknown ? 'Bekleniyor' : 'Güvenli'
+          }
         />
         <MetricCard
           title="Hastalık / Zararlı Riski"
@@ -279,17 +306,28 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
         />
       </div>
 
-      <StatusAlert
+      {schedule.sowingNote && (
+        <StatusAlert
+          variant="warning"
+          title="Olağan Ekim Döneminin Dışında"
+          message={schedule.sowingNote}
+        />
+      )}
+
+      {/* Dönemi dışındaki ekimi birkaç gün ötelemek çözüm değildir; yalnızca dönem uyarısı gösterilir */}
+      {!schedule.sowingNote && <StatusAlert
         variant={
           schedule.shift.shouldShift
             ? schedule.shift.severity === 'high'
               ? 'error'
               : 'warning'
-            : 'success'
+            : shiftUnknown || isPast
+              ? 'info'
+              : 'success'
         }
         title={schedule.shift.title}
         message={schedule.shift.message}
-      />
+      />}
 
       <div className="flex flex-wrap gap-2">
         <FilterPill
@@ -317,8 +355,7 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
                 Haftalık Ekim ve Bakım Zaman Çizelgesi
               </h3>
               <p className="text-xs text-stone-600 dark:text-stone-400">
-                {selectedCrop.name} için ekim, çimlenme, gübreleme, çapalama ve
-                tahmini hasat aşamaları.
+                {selectedCrop.name} için ekimden hasada kadar yapılacak işler.
               </p>
             </div>
             <RiskBadge
@@ -346,7 +383,7 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
                       </h4>
                     </div>
                     <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                      {stage.startDate} → {stage.endDate}
+                      {formatDateRange(stage.startDate, stage.endDate)}
                     </span>
                   </div>
 
@@ -360,6 +397,34 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
               </li>
             ))}
           </ol>
+
+          <details className="mt-4 text-xs text-stone-700 dark:text-stone-300">
+            <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">
+              Tarihler nereden geliyor?
+            </summary>
+            <p className="max-w-prose leading-relaxed">
+              Tarihler yol göstericidir. Yükselti, çeşit ve yılın havası dönemleri kaydırabilir;
+              gübre ve ilaç kararı için ziraat mühendisinize danışın.
+              {sources.length === 0 &&
+                ' Bu ürün için resmî bir dönem bulunamadı, tarihler yalnızca gün sayısına göre hesaplandı.'}
+            </p>
+            {sources.length > 0 && (
+              <ul className="mt-2 space-y-1">
+                {sources.map((source) => (
+                  <li key={source.label}>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block py-1 underline"
+                    >
+                      {source.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
         </section>
       )}
 

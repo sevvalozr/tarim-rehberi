@@ -141,7 +141,7 @@ export const TodayPanel: React.FC<TodayPanelProps> = ({
     [weather, crop]
   );
   const forecast = weather ? getTodayForecast(weather, now) : undefined;
-  const task = crop && planting ? getFieldTask(crop, planting.sowingDate, now) : null;
+  const task = crop && planting ? getFieldTask(crop, planting.sowingDate, now, profile.city) : null;
 
   return (
     <section
@@ -252,13 +252,20 @@ export const TodayPanel: React.FC<TodayPanelProps> = ({
                       {crop.name}, ekim {formatDate(planting.sowingDate)}
                     </p>
                     <h3 className="mt-1 text-lg font-bold leading-tight">
-                      {task.state === 'done' ? 'Hasat dönemi geçti' : task.stage.title}
+                      {task.state !== 'done'
+                        ? task.stage.title
+                        : crop.id === 'yonca'
+                          ? 'Biçim dönemi'
+                          : 'Hasat dönemi geçti'}
                     </h3>
                     <p className="mt-1 text-sm font-semibold text-agro-800 dark:text-agro-300">
                       {task.state === 'now' && `Şu an zamanı, ${formatDate(task.stage.endDate)} tarihine kadar`}
                       {task.state === 'next' &&
                         `${task.daysLeft} gün sonra, ${formatDate(task.stage.startDate)}`}
-                      {task.state === 'done' && 'Yeni ekimi girebilirsiniz'}
+                      {task.state === 'done' &&
+                        (crop.id === 'yonca'
+                          ? 'Çiçeklerin yaklaşık %10\'u açınca biçin'
+                          : 'Yeni ekimi girebilirsiniz')}
                     </p>
                   </div>
                 </div>
@@ -269,9 +276,9 @@ export const TodayPanel: React.FC<TodayPanelProps> = ({
                         ? 'Hava uyarısı var, ekimden önce takvimdeki öneriye bakın. '
                         : ''
                       : `${task.stage.statusNote.replace(/\.$/, '')}. `}
-                    {task.winterCare &&
-                      'Kışlık ekimde gübreleme ve yabancı ot mücadelesinin zamanını ziraat mühendisinize danışın. '}
-                    Tarihler ekim gününe göre tahminidir.
+                    {task.alsoNow &&
+                      `Aynı dönemde: ${task.alsoNow.title.toLocaleLowerCase('tr-TR')}. `}
+                    Tarihler tahminidir, tarlanın durumuna göre karar verin.
                   </p>
                 )}
                 <div className="mt-1 flex flex-wrap gap-x-5">

@@ -69,15 +69,19 @@ describe('getFieldTask', () => {
     expect(getFieldTask(nohut, '2026-04-04', NOON)).toMatchObject({ state: 'next', stage: { id: 'germination' } });
     expect(getFieldTask(nohut, '2026-04-20', NOON)).toMatchObject({ state: 'next', daysLeft: 10, stage: { id: 'sowing' } });
     expect(getFieldTask(nohut, '2025-04-10', NOON).state).toBe('done');
-    expect(getFieldTask(nohut, '2026-04-10', NOON).winterCare).toBe(false);
   });
 
-  it('kışlık ekimde kışa düşen gübre ve çapayı önermez', () => {
+  it('kışlık ekimde kışın iş göstermez, ilkbahar gübresini bekler', () => {
     const bugday = (cropsData as unknown as Crop[]).find((crop) => crop.id === 'bugday')!;
-    expect(getFieldTask(bugday, '2026-10-20', new Date(2026, 11, 31, 12))).toMatchObject({
+    expect(getFieldTask(bugday, '2026-10-20', new Date(2026, 11, 31, 12), 'Konya')).toMatchObject({
       state: 'next',
-      stage: { id: 'harvest' },
-      winterCare: true,
+      stage: { id: 'fertilization', startDate: '2027-03-01' },
+      daysLeft: 60,
+    });
+    expect(getFieldTask(bugday, '2026-10-20', new Date(2027, 2, 20, 12), 'Konya')).toMatchObject({
+      state: 'now',
+      stage: { id: 'fertilization' },
+      alsoNow: { id: 'hoeing' },
     });
   });
 });

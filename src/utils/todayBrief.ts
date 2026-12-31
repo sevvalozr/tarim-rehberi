@@ -15,8 +15,8 @@ export interface FieldTask {
   stage: CareTimelineStage;
   /** Aşama başlayana kadar kalan gün (`next`) */
   daysLeft: number;
-  /** Kışa denk geldiği için gösterilmeyen gübreleme ya da çapa varsa true */
-  winterCare: boolean;
+  /** Aynı dönemde yapılabilecek ikinci iş */
+  alsoNow?: CareTimelineStage;
 }
 
 const RAIN_MM = 5;
@@ -115,21 +115,15 @@ export function buildTodayNotices(
 }
 
 /** Ekim tarihine göre şu anki ya da sıradaki bakım işini bulur. */
-export function getFieldTask(crop: Crop, sowingDate: string, now: Date): FieldTask {
+export function getFieldTask(crop: Crop, sowingDate: string, now: Date, city = ''): FieldTask {
   const today = toLocalIsoDate(now);
   // Ekim yapıldığı için hava ötelemesi uygulanmaz.
-  const all = generateCropCareSchedule(crop, sowingDate, null, false).stages;
-  // Takvim yalnızca gün sayar, kış duraklamasını bilmez; aralık-şubata düşen gübre ve çapa yanıltır.
-  const stages = all.filter(
-    (stage) =>
-      !(['fertilization', 'hoeing'].includes(stage.id) && /-(12|01|02)-/.test(stage.startDate))
+  const { stages } = generateCropCareSchedule(crop, sowingDate, null, false, city);
+  const [current, alsoNow] = stages.filter(
+    (stage) => stage.startDate <= today && today <= stage.endDate
   );
-  const winterCare = stages.length < all.length;
-  const current = stages.find((stage) => stage.startDate <= today && today <= stage.endDate);
-  if (current) return { state: 'now', stage: current, daysLeft: 0, winterCare };
+  if (current) return { state: 'now', stage: current, daysLeft: 0, alsoNow };
   const next = stages.find((stage) => stage.startDate > today);
-  if (next) {
-    return { state: 'next', stage: next, daysLeft: daysBetween(today, next.startDate), winterCare };
-  }
-  return { state: 'done', stage: stages[stages.length - 1], daysLeft: 0, winterCare };
+  if (next) return { state: 'next', stage: next, daysLeft: daysBetween(today, next.startDate) };
+  return { state: 'done', stage: stages[stages.length - 1], daysLeft: 0 };
 }
