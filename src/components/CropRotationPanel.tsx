@@ -20,6 +20,7 @@ import {
   generateThreeYearRotationPlan,
   recommendGreenManures,
 } from '@/utils/agronomyEngine';
+import { CropArt } from './CropArt';
 import { FilterPill } from './FilterPill';
 import { MetricCard } from './MetricCard';
 import { RiskBadge } from './RiskBadge';
@@ -96,7 +97,7 @@ export const CropRotationPanel: React.FC<CropRotationPanelProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="module-head flex flex-wrap items-center justify-between gap-3 bg-module-rotation">
         <div>
           <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50">
             Münavebe, Kardeş Bitki &amp; Yeşil Gübre Asistanı
@@ -249,6 +250,7 @@ export const CropRotationPanel: React.FC<CropRotationPanelProps> = ({
                       />
                     </div>
 
+                    <CropArt cropId={step.recommendedCrop.id} className="mt-4 h-20 w-20 rounded-2xl" />
                     <h4 className="mt-3 text-lg font-bold text-stone-900 dark:text-stone-50">
                       {step.recommendedCrop.name}
                     </h4>

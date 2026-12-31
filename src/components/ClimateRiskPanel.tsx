@@ -73,7 +73,7 @@ export const ClimateRiskPanel: React.FC<ClimateRiskPanelProps> = ({ profile, cro
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-stone-800 dark:bg-stone-900">
+      <div className="flex flex-col gap-3 module-head bg-module-climate sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50">

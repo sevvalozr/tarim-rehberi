@@ -195,7 +195,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+      <div className="flex flex-wrap items-center justify-between module-head bg-module-finance gap-4">
         <div>
           <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50">
             Maliyet/Gelir Simülatörü & Akıllı Sulama Hesaplayıcı

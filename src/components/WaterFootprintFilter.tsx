@@ -15,6 +15,7 @@ import {
 } from '@/services/weatherService';
 import { estimateWaterPerTon } from '@/utils/financeIrrigationEngine';
 import { EmptyState } from './EmptyState';
+import { CropArt } from './CropArt';
 import { FilterPill } from './FilterPill';
 import { RiskBadge, type RiskLevel } from './RiskBadge';
 
@@ -123,8 +124,9 @@ export const WaterFootprintFilter: React.FC<WaterFootprintFilterProps> = ({
                 className="flex flex-col justify-between rounded-xl border border-stone-200 bg-stone-50/60 p-4 transition-colors hover:border-agro-400 dark:border-stone-800 dark:bg-stone-950/50"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
+                  <div className="flex items-start gap-3">
+                    <CropArt cropId={crop.id} className="h-12 w-12 rounded-xl" />
+                    <div className="min-w-0 flex-1">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
                         {crop.rotationGroup}
                       </span>

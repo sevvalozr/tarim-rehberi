@@ -12,9 +12,7 @@ import {
   CalendarDays,
   Coins,
   Sparkles,
-  Download,
   ArrowRight,
-  Printer,
 } from 'lucide-react';
 import cropsData from '@/data/crops.json';
 import type { Crop, WaterFootprintLevel } from '@/types/crop';
@@ -42,6 +40,7 @@ import {
 import { buildDecisionReport, buildReportFileName } from '@/utils/report';
 import {
   BackupPanel,
+  CropArt,
   DashboardLayout,
   EmptyState,
   ErrorBoundary,
@@ -49,6 +48,7 @@ import {
   FieldSwitcher,
   FilterPill,
   MetricCard,
+  OverviewHero,
   RiskBadge,
   SkeletonCard,
   StatusAlert,
@@ -137,8 +137,16 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   finance: 'Kârlılık ve sulama planı',
 };
 
-const SECONDARY_BUTTON =
-  'flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700 sm:text-sm';
+const MODULE_COLORS: Record<string, string> = {
+  field: 'bg-module-field',
+  catalog: 'bg-module-catalog',
+  climate: 'bg-module-climate',
+  rotation: 'bg-module-rotation',
+  calendar: 'bg-module-calendar',
+  finance: 'bg-module-finance',
+};
+
+const MAX_WATER_NEED = Math.max(...CROPS.map((crop) => crop.waterNeedM3PerDecare));
 
 function getWaterRiskLevel(level: WaterFootprintLevel) {
   if (level === 'Düşük') return 'low' as const;
@@ -331,6 +339,17 @@ export const App: React.FC = () => {
         </div>
       )}
 
+      {activeTab === 'overview' && (
+        <OverviewHero
+          fieldName={demoProfile ? 'Örnek Tarla' : activeField.name}
+          place={`${profile.city}, ${profile.district}`}
+          summary={`${profile.areaDecares} dekar ${profile.soilType.toLocaleLowerCase('tr-TR')} toprakta pH değerine uyan ${phCompatibleCount} ürün var.`}
+          printing={printing}
+          onPrint={() => setPrinting(true)}
+          onExport={handleExportReport}
+        />
+      )}
+
       {!demoProfile && (
         <FieldSwitcher
           book={book}
@@ -345,60 +364,31 @@ export const App: React.FC = () => {
       <ErrorBoundary key={activeTab}>
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          <StatusAlert
-            variant="success"
-            title="Verileriniz bu tarayıcıda saklanıyor"
-            message="Tarlalarınız ve tema tercihiniz yalnızca bu cihazdaki tarayıcıda tutulur; tarayıcı verilerini temizlerseniz silinir. Tarla Profili sekmesinden yedek alabilirsiniz."
-          />
-
-          <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-bold text-stone-900 dark:text-stone-50">
-                  Karar Destek Modüllerine Hızlı Erişim &amp; Raporlama
-                </h2>
-                <p className="text-xs text-stone-600 dark:text-stone-400">
-                  Aktif tarla profiliniz için analiz modüllerine geçin, raporu yazdırın veya veri olarak indirin.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
+          <nav aria-label="Bölümler" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {navItems
+              .filter((item) => item.id !== 'overview')
+              .map((item) => (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={() => setPrinting(true)}
-                  disabled={printing}
-                  className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-agro-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-agro-800"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`group flex min-h-[132px] flex-col items-start justify-between gap-4 rounded-3xl p-4 text-left text-white transition-transform hover:-translate-y-0.5 motion-reduce:transform-none sm:p-5 [&_svg]:h-7 [&_svg]:w-7 ${MODULE_COLORS[item.id]}`}
                 >
-                  <Printer className="h-4 w-4" />
-                  Raporu Yazdır / PDF
-                </button>
-                <button type="button" onClick={handleExportReport} className={SECONDARY_BUTTON}>
-                  <Download className="h-4 w-4" />
-                  Karar Raporu İndir (JSON)
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {navItems
-                .filter((item) => item.id !== 'overview')
-                .map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className="flex min-h-[44px] items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-left text-stone-700 transition-colors hover:border-agro-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:border-agro-500"
-                  >
-                    <span className="shrink-0 text-agro-700 dark:text-agro-400">{item.icon}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold">{item.label}</span>
-                      <span className="block text-xs text-stone-600 dark:text-stone-400">
-                        {MODULE_DESCRIPTIONS[item.id]}
-                      </span>
+                  <span className="flex w-full items-center justify-between">
+                    {item.icon}
+                    <ArrowRight className="!h-5 !w-5" />
+                  </span>
+                  <span>
+                    <span className="block text-base font-semibold leading-tight sm:text-lg">
+                      {item.label}
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
-                  </button>
-                ))}
-            </div>
-          </section>
+                    <span className="mt-1 block text-sm leading-snug">
+                      {MODULE_DESCRIPTIONS[item.id]}
+                    </span>
+                  </span>
+                </button>
+              ))}
+          </nav>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard
@@ -453,6 +443,12 @@ export const App: React.FC = () => {
             crops={CROPS}
             onSave={handleSaveProfile}
           />
+
+          <StatusAlert
+            variant="success"
+            title="Verileriniz bu tarayıcıda saklanıyor"
+            message="Tarlalarınız ve tema tercihiniz yalnızca bu cihazdaki tarayıcıda tutulur; tarayıcı verilerini temizlerseniz silinir. Tarla Profili sekmesinden yedek alabilirsiniz."
+          />
         </div>
       )}
 
@@ -470,12 +466,12 @@ export const App: React.FC = () => {
 
       {activeTab === 'catalog' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="module-head flex flex-wrap items-center justify-between gap-3 bg-module-catalog">
             <div>
-              <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50">
-                Temel Tarım Ürünleri Veri Seti
+              <h2>
+                Tarım Ürünleri
               </h2>
-              <p className="text-sm text-stone-600 dark:text-stone-400">
+              <p>
                 Sıcaklık eşikleri, su ayak izi, pH aralığı, münavebe grubu ve kardeş bitkiler.
               </p>
             </div>
@@ -504,25 +500,39 @@ export const App: React.FC = () => {
               {filteredCrops.map((crop) => (
                 <article
                   key={crop.id}
-                  className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900"
+                  className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className="text-xs font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
+                  <div className="flex items-start gap-4">
+                    <CropArt cropId={crop.id} className="h-20 w-20 rounded-2xl sm:h-24 sm:w-24" />
+                    <div className="min-w-0 flex-1">
+                      <span className="text-sm text-stone-600 dark:text-stone-400">
                         {crop.rotationGroup} • {crop.family}
                       </span>
-                      <h3 className="mt-1 text-base font-bold text-stone-900 dark:text-stone-50">
+                      <h3 className="mb-2 mt-0.5 text-lg font-bold leading-tight text-stone-900 dark:text-stone-50">
                         {crop.name}
                       </h3>
+                      <RiskBadge
+                        level={getWaterRiskLevel(crop.waterFootprint)}
+                        label={`${crop.waterFootprint} Su`}
+                        size="sm"
+                      />
                     </div>
-                    <RiskBadge
-                      level={getWaterRiskLevel(crop.waterFootprint)}
-                      label={`${crop.waterFootprint} Su`}
-                      size="sm"
+                  </div>
+
+                  <p className="mt-4 flex justify-between gap-2 text-sm text-stone-600 dark:text-stone-400">
+                    <span>Su ihtiyacı</span>
+                    <strong className="text-stone-900 dark:text-stone-50">
+                      {crop.waterNeedM3PerDecare} m³/da
+                    </strong>
+                  </p>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sky-100 dark:bg-sky-950">
+                    <div
+                      className="h-full rounded-full bg-module-climate dark:bg-sky-400"
+                      style={{ width: `${(crop.waterNeedM3PerDecare / MAX_WATER_NEED) * 100}%` }}
                     />
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-stone-600 dark:text-stone-400">
+                  <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-stone-600 dark:text-stone-400">
                     <div className="flex items-center gap-1.5">
                       <Thermometer className="h-4 w-4 text-agro-600" />
                       <span>
@@ -535,16 +545,12 @@ export const App: React.FC = () => {
                         pH: {crop.phRange[0]} - {crop.phRange[1]}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Droplets className="h-4 w-4 text-agro-600" />
-                      <span>{crop.waterNeedM3PerDecare} m³/da</span>
-                    </div>
-                    <div>
+                    <div className="col-span-2">
                       <span>Dönem: {crop.sowingSeason}</span>
                     </div>
                   </div>
 
-                  <p className="mt-3 text-xs text-stone-600 dark:text-stone-400">
+                  <p className="mt-3 text-sm text-stone-600 dark:text-stone-400">
                     <strong className="text-stone-800 dark:text-stone-200">Kardeş Bitkiler:</strong>{' '}
                     {crop.companionPlants.join(', ')}
                   </p>

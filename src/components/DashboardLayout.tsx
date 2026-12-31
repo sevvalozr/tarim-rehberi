@@ -31,19 +31,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-soil-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+    <div className="min-h-screen overflow-x-clip bg-soil-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <div className="flex min-h-screen">
         {/* Masaüstü Sol Menü */}
-        <aside className="hidden w-72 shrink-0 flex-col border-r border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900 md:flex">
+        <aside className="hidden w-72 shrink-0 flex-col bg-agro-950 p-5 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
           <div className="flex items-center gap-3 px-2 py-1">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-agro-700 text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-wheat-400 text-agro-950">
               <Sprout className="h-6 w-6" />
             </div>
             <div>
-              <span className="block text-base font-bold tracking-tight text-stone-900 dark:text-white">
+              <span className="block text-lg font-bold text-white">
                 TarımRehberi
               </span>
-              <span className="block text-xs font-medium text-agro-700 dark:text-agro-400">
+              <span className="block text-sm text-agro-200">
                 Akıllı Ürün Deseni
               </span>
             </div>
@@ -60,8 +60,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex min-h-[44px] w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-agro-50 text-agro-800 dark:bg-agro-900/40 dark:text-agro-300'
-                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100'
+                      ? 'bg-wheat-400 text-agro-950'
+                      : 'text-agro-100 hover:bg-agro-900 hover:text-white'
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -69,7 +69,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                     <span>{item.label}</span>
                   </span>
                   {item.badge && (
-                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+                    <span className="rounded-full bg-agro-800 px-2 py-0.5 text-xs font-semibold text-white">
                       {item.badge}
                     </span>
                   )}
@@ -78,21 +78,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             })}
           </nav>
 
-          <div className="mt-6 rounded-2xl border border-stone-200 bg-soil-50 p-4 dark:border-stone-800 dark:bg-stone-950/60">
-            <p className="text-xs font-semibold uppercase tracking-wide text-agro-700 dark:text-agro-400">
-              Karar Destek Sistemi
-            </p>
-            <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-              İklim riski, münavebe, takvim, finans, kalıcı depolama ve raporlama aktif.
-            </p>
-          </div>
         </aside>
 
         {/* Ana İçerik Alanı */}
         <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
           <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur dark:border-stone-800 dark:bg-stone-900/90 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-agro-700 text-white md:hidden">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-agro-950 text-wheat-400 md:hidden">
                 <Sprout className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -139,8 +131,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               aria-current={isActive ? 'page' : undefined}
               className={`flex min-h-[48px] min-w-[68px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-agro-50 text-agro-700 dark:bg-agro-900/40 dark:text-agro-400'
-                  : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                  ? 'bg-agro-950 text-wheat-400 dark:bg-wheat-400 dark:text-agro-950'
+                  : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
               }`}
             >
               {item.icon}

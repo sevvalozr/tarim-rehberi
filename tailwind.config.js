@@ -4,6 +4,9 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Rubik', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+      },
       colors: {
         agro: {
           50: '#ecfdf5',
@@ -17,6 +20,20 @@ export default {
           800: '#065f46',
           900: '#064e3b',
           950: '#022c22',
+        },
+        wheat: {
+          300: '#fbd25e',
+          400: '#f5b82e',
+          500: '#dd9b12',
+        },
+        // Her bölümün kendi rengi: menü, kısayol kartı ve bölüm başlığı aynı rengi kullanır
+        module: {
+          field: '#80532a',
+          catalog: '#8a6508',
+          climate: '#1a6a99',
+          rotation: '#047857',
+          calendar: '#b0442a',
+          finance: '#6b2f5c',
         },
         soil: {
           50: '#faf7f2',

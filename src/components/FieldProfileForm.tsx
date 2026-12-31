@@ -135,14 +135,14 @@ export const FieldProfileForm: React.FC<FieldProfileFormProps> = ({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900 sm:p-6"
+      className="space-y-6 overflow-hidden rounded-3xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900 sm:p-6"
     >
-      <div>
+      <div className="module-head -mx-5 -mt-5 rounded-none bg-module-field sm:-mx-6 sm:-mt-6">
         <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50">
-          Tarla Profili ve Güvenli Girdi Doğrulama
+          Tarla Profili
         </h2>
         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-          Konum, toprak özellikleri ve su kaynağınızı girin. Tüm girdiler Zod şeması ile doğrulanır.
+          Konum, toprak özellikleri ve su kaynağınızı girin; öneriler bu bilgilere göre hesaplanır.
         </p>
       </div>
 

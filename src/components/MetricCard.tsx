@@ -50,7 +50,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         <div>
           <p className="text-sm font-medium text-stone-600 dark:text-stone-400">{title}</p>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+            <span className="text-2xl font-bold leading-tight tracking-tight text-stone-900 dark:text-stone-50">
               {value}
             </span>
             {unit && (
@@ -60,7 +60,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
             )}
           </div>
         </div>
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-agro-50 text-agro-700 dark:bg-agro-900/40 dark:text-agro-400">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-agro-700 text-white dark:bg-agro-800 dark:text-agro-100">
           {icon}
         </div>
       </div>
