@@ -44,7 +44,7 @@ describe('weatherService', () => {
       json: async () => createMockOpenMeteoResponse(),
     }) as unknown as typeof fetch;
 
-    const t0 = 1_700_000_000_000;
+    const t0 = new Date(2026, 4, 1, 10).getTime();
     const first = await fetchWeatherForecast(37.7167, 33.55, {
       fetchImpl: mockFetch,
       now: t0,
@@ -67,6 +67,19 @@ describe('weatherService', () => {
     });
     expect(third.fromCache).toBe(false);
     expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('gece yarısından sonra dünün tahminini kullanmaz', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => createMockOpenMeteoResponse(),
+    }) as unknown as typeof fetch;
+    const load = (now: Date) =>
+      fetchWeatherForecast(37.7167, 33.55, { fetchImpl: mockFetch, now: now.getTime() });
+
+    await load(new Date(2026, 4, 1, 23, 30));
+    expect((await load(new Date(2026, 4, 1, 23, 50))).fromCache).toBe(true);
+    expect((await load(new Date(2026, 4, 2, 0, 10))).fromCache).toBe(false);
   });
 
   it('geçersiz koordinatları reddeder', async () => {
