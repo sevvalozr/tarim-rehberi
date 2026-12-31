@@ -80,21 +80,25 @@ export interface IrrigationRecommendation {
   cropId: string;
   cropName: string;
   areaDecares: number;
-  growthStage: CropGrowthStage;
+  /** null: ürün tarlada değil */
+  growthStage: CropGrowthStage | null;
   kcFactor: number;
   bestDay: DailyIrrigationDay | null;
   shouldIrrigateNow: boolean;
   urgencyLevel: 'low' | 'medium' | 'high';
+  status: 'irrigate' | 'wait' | 'rain-covers' | 'low-need' | 'rainfed' | 'not-in-field';
+  title: string;
   summary: string;
   fiveDayEt0TotalMm: number;
   fiveDayRainTotalMm: number;
   fiveDayNetNeedMm: number;
   fiveDayTraditionalFloodM3: number;
-  fiveDaySmartDripM3: number;
+  /** Seçilen yöntemle, hava tahminine göre sulama */
+  fiveDaySmartM3: number;
   fiveDayWaterSavedM3: number;
   waterSavedPercent: number;
   seasonTraditionalFloodM3: number;
-  seasonSmartDripM3: number;
+  seasonSmartM3: number;
   seasonWaterSavedM3: number;
   dailyPlan: DailyIrrigationDay[];
 }

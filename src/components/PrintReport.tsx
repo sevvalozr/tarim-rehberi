@@ -79,7 +79,7 @@ export const PrintReport: React.FC<PrintReportProps> = ({
 
       <h2>Uygun Ürünler ({report.compatibleCropCount})</h2>
       {report.compatibleCropCount === 0 ? (
-        <p>pH, toprak tipi ve su kaynağının üçüne birden uyan ürün bulunamadı.</p>
+        <p>pH, toprak tipi, su kaynağı ve il iklimine birden uyan ürün bulunamadı.</p>
       ) : (
         <table>
           <thead>
@@ -111,7 +111,7 @@ export const PrintReport: React.FC<PrintReportProps> = ({
               {plan.steps.map((step) => (
                 <tr key={step.year}>
                   <th>{step.label}</th>
-                  <td>{step.recommendedCrop.name}: {step.reason}</td>
+                  <td>{step.recommendedCrop.name}: {step.reason} {step.fieldWarning}</td>
                 </tr>
               ))}
             </tbody>

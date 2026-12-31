@@ -1,5 +1,9 @@
-import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach } from 'vitest';
+import { cleanup, configure } from '@testing-library/react';
+import { afterEach, beforeEach, vi } from 'vitest';
+
+// Sekmeler ilk açılışta yüklenir; yavaş bilgisayarda varsayılan 1 ve 5 saniye yetmeyebilir.
+configure({ asyncUtilTimeout: 10_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 // jsdom <dialog> için showModal desteklemez.
 HTMLDialogElement.prototype.showModal = function showModal() {

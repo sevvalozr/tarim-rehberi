@@ -72,9 +72,15 @@ export function getWeatherCacheKey(latitude: number, longitude: number): string 
   return `${CACHE_STORAGE_PREFIX}${latitude.toFixed(2)}_${longitude.toFixed(2)}`;
 }
 
+/** Gece yarısından sonra dünün tahmini "bugün" gibi gösterilmesin */
+const isSameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
+
+const isFresh = (timestamp: number, now: number) =>
+  now - timestamp < WEATHER_CACHE_TTL_MS && isSameDay(timestamp, now);
+
 function readFromCache(key: string, now: number): WeatherForecastData | null {
   const memEntry = memoryCache.get(key);
-  if (memEntry && now - memEntry.timestamp < WEATHER_CACHE_TTL_MS) {
+  if (memEntry && isFresh(memEntry.timestamp, now)) {
     return { ...memEntry.data, fromCache: true };
   }
 
@@ -83,7 +89,7 @@ function readFromCache(key: string, now: number): WeatherForecastData | null {
       const raw = window.localStorage.getItem(key);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as CachedWeatherRecord;
-      if (parsed && typeof parsed.timestamp === 'number' && now - parsed.timestamp < WEATHER_CACHE_TTL_MS) {
+      if (parsed && typeof parsed.timestamp === 'number' && isFresh(parsed.timestamp, now)) {
         memoryCache.set(key, parsed);
         return { ...parsed.data, fromCache: true };
       }
@@ -342,11 +348,16 @@ export function calculateDroughtRisk(weather: WeatherForecastData): ClimateRiskA
   // Sıcaklık anomalisi / buharlaşma baskısı (0-25 puan): <= 18°C -> 0, >= 36°C -> 25
   const heatRisk = Math.max(0, Math.min(25, ((avgMaxTemp - 18) / 18) * 25));
 
-  const score = clampScore(precipRisk + humidityRisk + heatRisk);
+  // Soğukta buharlaşma çok düşüktür; yağışsız bir kış haftası tarlayı kurutmaz.
+  const cold = avgMaxTemp < 10;
+  const rawScore = clampScore(precipRisk + humidityRisk + heatRisk);
+  const score = cold ? Math.min(29, rawScore) : rawScore;
   const level = scoreToLevel(score);
 
   let label = 'Düşük Kuraklık Riski';
-  let summary = 'Yağış ve nem dengesi yeterli görünüyor; standart sulama planı uygulanabilir.';
+  let summary = cold
+    ? 'Hava soğuk, buharlaşma düşük. Bu hafta kuraklık baskısı beklenmiyor.'
+    : 'Yağış ve nem dengesi yeterli görünüyor; standart sulama planı uygulanabilir.';
 
   if (level === 'high') {
     label = 'Yüksek Kuraklık Riski';

@@ -23,6 +23,8 @@ interface CropPeriod {
   /** Gübrenin tamamı ekimde verilir */
   noTopDressing?: boolean;
   perennial?: boolean;
+  /** İklimi uymayan illerde yetişmez; gözlem yapılan iller yetişebildiği illerdir */
+  regional?: boolean;
   sources: PeriodSource[];
 }
 
@@ -89,6 +91,15 @@ export function getObservedPeriod(cropId: string, city = ''): ObservedPeriod | n
   };
 }
 
+/** Pamuk gibi sıcak iklim ürünlerini, yetişmediği illerde elemek için kullanılır. */
+export function growsInProvince(cropId: string, city: string): boolean {
+  const { regional, observed } = getCropPeriod(cropId);
+  if (!regional || !observed) return true;
+  // Tanınmayan bir yer adında eleme yapılmaz.
+  const known = isIn(Object.keys(CROP_PERIODS.bugday.observed ?? {}), city);
+  return !known || isIn(Object.keys(observed), city);
+}
+
 /** Kışlık ekimin ilkbahar gübresi ve ot mücadelesi, ilin iklimine göre erkene ya da geçe kayar. */
 export function getSpringCare(city = '') {
   if (isIn(early.provinces, city)) return early;
@@ -139,6 +150,17 @@ const MONTHS = [
   'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
   'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
 ];
+
+const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+/** "31 Aralık" ve "Perşembe" */
+export function describeDay(iso: string): { date: string; weekday: string } {
+  const [year, month, day] = iso.split('-').map(Number);
+  return {
+    date: `${day} ${MONTHS[month - 1]}`,
+    weekday: WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()],
+  };
+}
 
 /** "1–15 Temmuz 2027", "1 Mart – 15 Nisan 2027" */
 export function formatDateRange(startIso: string, endIso: string): string {

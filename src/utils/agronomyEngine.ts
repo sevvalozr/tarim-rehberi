@@ -1,5 +1,7 @@
 import type { Crop, NitrogenEffect, RotationGroup } from '@/types/crop';
 import type { FieldProfile, WaterSource } from '@/types/field';
+import { getCropPeriod } from './cropPeriods';
+import { isGrowable, isSuitableForField } from './suitability';
 import {
   ROTATION_GROUP_ORDER,
   type AgronomyRiskLevel,
@@ -11,6 +13,9 @@ import {
   type RotationPlan,
   type RotationYearStep,
 } from '@/types/agronomy';
+
+/** Tarla uyumu, azot, grup ve çeşitlilik puanlarının ulaşabileceği en yüksek toplam (65 + 28 + 20 + 22) */
+const MAX_ROTATION_SCORE = 135;
 
 function normalizeTurkish(text: string): string {
   return text
@@ -195,7 +200,15 @@ export function generateThreeYearRotationPlan(
     const preferredGroups = ROTATION_GROUP_ORDER[currentPrev.rotationGroup];
 
     const ranked = crops
-      .filter((candidate) => candidate.family !== currentPrev.family && candidate.id !== currentPrev.id)
+      .filter(
+        (candidate) =>
+          candidate.family !== currentPrev.family &&
+          candidate.id !== currentPrev.id &&
+          // Yonca gibi çok yıllıklar bir yıllık adıma sığmaz.
+          !getCropPeriod(candidate.id).perennial &&
+          // Tahıl dışındaki ürünler üç yıl içinde aynı tarlaya dönmemeli (ör. şeker pancarı).
+          (candidate.rotationGroup === 'Tahıl' || !usedIds.has(candidate.id))
+      )
       .map((candidate) => {
         const fieldScore = scoreCropForField(candidate, profile);
         const nitrogenBonus = getNitrogenTransitionBonus(
@@ -210,17 +223,29 @@ export function generateThreeYearRotationPlan(
 
         const totalScore = Math.min(
           100,
-          Math.max(10, Math.round(fieldScore * 0.65 + nitrogenBonus + groupBonus + diversityBonus))
+          Math.max(
+            10,
+            Math.round(
+              ((fieldScore * 0.65 + nitrogenBonus + groupBonus + diversityBonus) / MAX_ROTATION_SCORE) * 100
+            )
+          )
         );
 
-        return { candidate, totalScore };
+        // Önce tarlaya tam uyanlar, sonra suyu ve iklimi yetenler, en son diğerleri
+        const fit = isSuitableForField(candidate, profile) ? 2 : isGrowable(candidate, profile) ? 1 : 0;
+        return { candidate, totalScore, fit };
       })
-      .sort((a, b) => b.totalScore - a.totalScore);
+      .sort((a, b) => b.fit - a.fit || b.totalScore - a.totalScore);
 
     const fallback = crops.find((c) => c.id !== currentPrev.id) ?? currentPrev;
     const best = ranked[0]?.candidate ?? fallback;
     const bestScore = ranked[0]?.totalScore ?? 60;
-    const alternatives = ranked.slice(1, 3).map((item) => item.candidate);
+    const bestFit = ranked[0]?.fit ?? 0;
+    const alternatives = ranked
+      .slice(1)
+      .filter((item) => item.fit > 0 && item.fit >= bestFit)
+      .slice(0, 2)
+      .map((item) => item.candidate);
 
     steps.push({
       year,
@@ -230,6 +255,12 @@ export function generateThreeYearRotationPlan(
       reason: buildStepReason(currentPrev, best, preferredGroups),
       nitrogenBalance: describeNitrogenBalance(currentPrev, best),
       compatibilityScore: bestScore,
+      ...(bestFit < 2 && {
+        fieldWarning:
+          bestFit === 1
+            ? 'Toprak tipi veya pH bu ürüne tam uymuyor; ekmeden önce toprak analizi yaptırın.'
+            : 'Su kaynağınız veya iliniz bu ürüne tam uymuyor; ekmeden önce ziraat mühendisinize danışın.',
+      }),
     });
 
     usedIds.add(best.id);
@@ -244,7 +275,7 @@ export function generateThreeYearRotationPlan(
   return {
     previousCrop,
     steps,
-    summary: `${previousCrop.name} (${previousCrop.family}) sonrası ${profile.soilType.toLowerCase()} toprak ve ${profile.waterSource.toLowerCase()} koşullarına göre 3 yıllık dengeli ekim nöbeti planlandı.`,
+    summary: `${previousCrop.name} (${previousCrop.family}) sonrası ${profile.soilType.toLocaleLowerCase('tr-TR')} toprak ve ${profile.waterSource.toLocaleLowerCase('tr-TR')} koşullarına göre 3 yıllık dengeli ekim nöbeti planlandı.`,
     soilBalanceStatus: hasNitrogenFixer
       ? 'Azot Dengesi Korunuyor (Baklagil Destekli)'
       : 'Organik / Yeşil Gübre Takviyesi Önerilir',
@@ -279,7 +310,7 @@ export function analyzeCompanionPlants(mainCrop: Crop, crops: Crop[]): Companion
 
   const avoidCompanions: CompanionItem[] = mainCrop.avoidPlants.map((name) => {
     const matchedCrop = findMatchingCropByName(name, crops);
-    let benefitOrRisk = 'Allelopathic (büyüme engelleyici) etki veya besin rekabeti nedeniyle birlikte ekilmemelidir.';
+    let benefitOrRisk = 'Alelopatik (büyümeyi engelleyen) etki veya besin rekabeti nedeniyle birlikte ekilmemelidir.';
 
     if (matchedCrop) {
       if (matchedCrop.family === mainCrop.family) {

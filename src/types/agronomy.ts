@@ -11,6 +11,8 @@ export interface RotationYearStep {
   reason: string;
   nitrogenBalance: string;
   compatibilityScore: number;
+  /** Önerilen ürün tarla şartlarına tam uymuyorsa nedeni */
+  fieldWarning?: string;
 }
 
 export interface RotationPlan {

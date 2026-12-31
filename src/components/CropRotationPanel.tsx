@@ -131,7 +131,11 @@ export const CropRotationPanel: React.FC<CropRotationPanelProps> = ({
         <MetricCard
           title="Geçen Yıl Ürünü"
           value={previousCrop.name}
-          subtitle={`${previousCrop.family} • ${previousCrop.nitrogenEffect}`}
+          subtitle={
+            profile.previousCropId
+              ? `${previousCrop.family} • ${previousCrop.nitrogenEffect}`
+              : 'Profilde önceki ürün seçili değil, bu bir örnek'
+          }
           icon={<RefreshCw className="h-5 w-5" />}
         />
         <MetricCard
@@ -262,6 +266,11 @@ export const CropRotationPanel: React.FC<CropRotationPanelProps> = ({
                     <p className="mt-3 text-xs leading-relaxed text-stone-700 dark:text-stone-300">
                       {step.reason}
                     </p>
+                    {step.fieldWarning && (
+                      <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-xs text-amber-950 dark:bg-amber-950 dark:text-amber-50">
+                        {step.fieldWarning}
+                      </p>
+                    )}
                     <p className="mt-2 rounded-lg bg-agro-50 px-3 py-2 text-xs text-agro-900 dark:bg-agro-950/40 dark:text-agro-200">
                       <strong>Besin Dengesi:</strong> {step.nitrogenBalance}
                     </p>

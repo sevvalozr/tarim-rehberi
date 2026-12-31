@@ -138,9 +138,17 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
   const isPast = schedule.shift.reasonType === 'past';
   const shiftUnknown = !weather || schedule.shift.reasonType === 'out-of-range';
 
+  const today = getTodayIsoDate();
+  // Tarlada olmayan ürün için hastalık uyarısı verilmez.
+  const absence =
+    schedule.effectiveSowingDate > today
+      ? 'henüz ekilmedi'
+      : harvestStage.endDate < today && !getCropPeriod(selectedCrop.id).perennial
+        ? 'hasat dönemi geçti'
+        : null;
   const diseaseWarnings = useMemo(
-    () => (weather ? evaluateDiseaseWarnings(weather, selectedCrop) : []),
-    [weather, selectedCrop]
+    () => (weather && !absence ? evaluateDiseaseWarnings(weather, selectedCrop) : []),
+    [weather, selectedCrop, absence]
   );
 
   const highestRisk = diseaseWarnings[0];
@@ -294,7 +302,7 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
         />
         <MetricCard
           title="Hastalık / Zararlı Riski"
-          value={highestRisk ? highestRisk.riskLabel : 'Bekleniyor'}
+          value={highestRisk ? highestRisk.riskLabel : absence ? 'Uyarı yok' : 'Bekleniyor'}
           subtitle={
             weather
               ? `Nem %${Math.round(Math.max(weather.avgHumidity7d, weather.currentHumidity))} • ${weather.currentTemp.toFixed(1)}°C`
@@ -302,7 +310,7 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
           }
           icon={<Bug className="h-5 w-5" />}
           riskLevel={highestRisk ? highestRisk.riskLevel : 'info'}
-          riskLabel={highestRisk ? highestRisk.category : 'Analiz'}
+          riskLabel={highestRisk ? highestRisk.category : absence ? 'Tarlada değil' : 'Analiz'}
         />
       </div>
 
@@ -445,6 +453,12 @@ export const CalendarDiseasePanel: React.FC<CalendarDiseasePanelProps> = ({
               <SkeletonCard />
               <SkeletonCard />
             </div>
+          ) : absence ? (
+            <StatusAlert
+              variant="info"
+              title="Şu an hastalık uyarısı yok"
+              message={`Seçtiğiniz ekim tarihine göre ${selectedCrop.name}: ${absence}. Uyarılar ürün tarladayken gösterilir.`}
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4">
               {diseaseWarnings.map((warning) => (

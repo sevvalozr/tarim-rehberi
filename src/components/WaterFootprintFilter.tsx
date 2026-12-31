@@ -23,7 +23,6 @@ const IRRIGATION_MODES: IrrigationMode[] = [
   'Tümü',
   'Kısıtlı Su',
   'Kuru Tarım',
-  'Damla Sulama',
 ];
 
 interface WaterFootprintFilterProps {
@@ -62,7 +61,6 @@ export const WaterFootprintFilter: React.FC<WaterFootprintFilterProps> = ({
       Tümü: crops.length,
       'Kısıtlı Su': filterCropsByIrrigationMode(crops, 'Kısıtlı Su').length,
       'Kuru Tarım': filterCropsByIrrigationMode(crops, 'Kuru Tarım').length,
-      'Damla Sulama': filterCropsByIrrigationMode(crops, 'Damla Sulama').length,
     };
   }, [crops]);
 
@@ -177,7 +175,7 @@ export const WaterFootprintFilter: React.FC<WaterFootprintFilterProps> = ({
                   {climateFit ? (
                     <RiskBadge
                       level={climateFit.riskLevel}
-                      label={climateFit.frostSafe && climateFit.heatSafe ? 'İklime Uygun' : 'İklim Uyarısı'}
+                      label={climateFit.frostSafe && climateFit.heatSafe ? 'Bu Hafta Uygun' : 'Bu Hafta Uygun Değil'}
                       size="sm"
                     />
                   ) : (

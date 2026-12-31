@@ -15,6 +15,7 @@ import {
   fetchWeatherForecast,
   type WeatherForecastData,
 } from '@/services/weatherService';
+import { describeDay } from '@/utils/cropPeriods';
 import { MetricCard } from './MetricCard';
 import { RiskBadge } from './RiskBadge';
 import { SkeletonCard } from './SkeletonCard';
@@ -209,7 +210,10 @@ export const ClimateRiskPanel: React.FC<ClimateRiskPanelProps> = ({ profile, cro
                     }`}
                   >
                     <p className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                      {day.date.slice(5)}
+                      {describeDay(day.date).date}
+                    </p>
+                    <p className="text-xs text-stone-600 dark:text-stone-400">
+                      {describeDay(day.date).weekday}
                     </p>
                     <p className="mt-1.5 text-sm font-bold text-stone-900 dark:text-stone-50">
                       {day.minTemp}° / {day.maxTemp}°

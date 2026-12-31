@@ -35,6 +35,11 @@ import {
   needsCostInput,
   simulateCropFinance,
 } from '@/utils/financeIrrigationEngine';
+import { daysBetween } from '@/utils/calendarDiseaseEngine';
+import { describeDay, formatDateRange } from '@/utils/cropPeriods';
+import { getFieldStage } from '@/utils/cropStage';
+import type { Planting } from '@/utils/fieldBook';
+import { toLocalIsoDate } from '@/utils/todayBrief';
 import { AmountInput } from './AmountInput';
 import { FilterPill } from './FilterPill';
 import { MetricCard } from './MetricCard';
@@ -45,6 +50,8 @@ import { StatusAlert } from './StatusAlert';
 interface FinanceIrrigationPanelProps {
   profile: FieldProfile;
   crops: Crop[];
+  /** Tarlanın ekim kaydı; ürün ve gelişim evresi buradan bulunur */
+  planting?: Planting;
   customEconomics: CustomEconomics;
   /** null: ürünün hazır değerlerine dön */
   onEconomicsChange: (cropId: string, value: CropEconomicsPreset | null) => void;
@@ -68,15 +75,23 @@ function formatCurrency(value: number): string {
   }).format(Math.round(value));
 }
 
-function formatDateShort(isoDate: string): string {
-  const parts = isoDate.split('-');
-  if (parts.length !== 3) return isoDate;
-  return `${parts[2]}.${parts[1]}`;
+const METHOD_LABELS: Record<IrrigationMethod, string> = {
+  drip: 'Damla Sulama',
+  sprinkler: 'Yağmurlama',
+  flood: 'Salma Sulama',
+};
+
+function relativeDay(date: string, today: string): string {
+  const { weekday } = describeDay(date);
+  const distance = daysBetween(today, date);
+  if (distance === 0) return `Bugün, ${weekday}`;
+  return distance === 1 ? `Yarın, ${weekday}` : weekday;
 }
 
 export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   profile,
   crops,
+  planting,
   customEconomics,
   onEconomicsChange,
 }) => {
@@ -85,7 +100,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
 
   const [sectionTab, setSectionTab] = useState<SectionTab>('all');
   const [selectedCropId, setSelectedCropId] = useState<string>(
-    crops[0]?.id ?? 'nohut'
+    planting?.cropId ?? crops[0]?.id ?? 'nohut'
   );
 
   const selectedCrop = useMemo(
@@ -107,7 +122,16 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
   } = economics;
   const [showComparison, setShowComparison] = useState<boolean>(true);
 
-  const [growthStage, setGrowthStage] = useState<CropGrowthStage>('flowering');
+  /** Kullanıcının kendi seçtiği evre; ürün değişince otomatiğe döner */
+  const [manualStage, setManualStage] = useState<{ cropId: string; stage: CropGrowthStage } | null>(null);
+  const today = toLocalIsoDate(new Date());
+  const fieldStage = useMemo(
+    () => getFieldStage(selectedCrop, planting, today, profile.city),
+    [selectedCrop, planting, today, profile.city]
+  );
+  const chosenStage = manualStage?.cropId === selectedCrop.id ? manualStage.stage : null;
+  const growthStage = chosenStage ?? fieldStage.stage;
+  const rainfed = profile.waterSource === 'Yağmura Dayalı (Kuru)';
   const [irrigationMethod, setIrrigationMethod] =
     useState<IrrigationMethod>('drip');
 
@@ -177,9 +201,10 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
       profile.areaDecares,
       growthStage,
       weather.daily,
-      irrigationMethod
+      irrigationMethod,
+      { today, rainfed }
     );
-  }, [weather, selectedCrop, profile.areaDecares, growthStage, irrigationMethod]);
+  }, [weather, selectedCrop, profile.areaDecares, growthStage, irrigationMethod, today, rainfed]);
 
   const updateEconomics = (change: Partial<CropEconomicsPreset>) =>
     onEconomicsChange(selectedCrop.id, { ...economics, ...change });
@@ -490,7 +515,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                     Ürünler Arası Kârlılık Karşılaştırma Modu
                   </h3>
                   <p className="text-xs text-stone-600 dark:text-stone-400">
-                    Katalogdaki tüm ürünlerin varsayılan piyasa verileriyle dekar başı tahmini net kâr sıralaması.
+                    Dekar başı tahmini net kâr sıralaması. Değer girdiğiniz ürünlerde sizin rakamlarınız, diğerlerinde hazır veriler kullanılır.
                   </p>
                 </div>
               </div>
@@ -590,12 +615,19 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   aria-label="Bitki gelişim evresi"
-                  value={growthStage}
+                  value={chosenStage ?? ''}
                   onChange={(e) =>
-                    setGrowthStage(e.target.value as CropGrowthStage)
+                    setManualStage(
+                      e.target.value
+                        ? { cropId: selectedCrop.id, stage: e.target.value as CropGrowthStage }
+                        : null
+                    )
                   }
-                  className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:border-agro-600 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                  className="min-h-[44px] max-w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:border-agro-600 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
                 >
+                  <option value="">
+                    Otomatik ({fieldStage.stage ? GROWTH_STAGE_META[fieldStage.stage].label : 'Tarlada değil'})
+                  </option>
                   {(Object.keys(GROWTH_STAGE_META) as CropGrowthStage[]).map(
                     (stageKey) => (
                       <option key={stageKey} value={stageKey}>
@@ -611,7 +643,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                   onChange={(e) =>
                     setIrrigationMethod(e.target.value as IrrigationMethod)
                   }
-                  className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:border-agro-600 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                  className="min-h-[44px] max-w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:border-agro-600 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
                 >
                   <option value="drip">Damla Sulama (%92 Verim)</option>
                   <option value="sprinkler">Yağmurlama (%75 Verim)</option>
@@ -622,7 +654,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                   type="button"
                   onClick={() => void loadWeather(true)}
                   disabled={loadingWeather}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${loadingWeather ? 'animate-spin' : ''}`}
@@ -660,12 +692,12 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                         ? 'info'
                         : 'success'
                   }
-                  title={
-                    irrigationResult.bestDay
-                      ? `En Uygun Sulama Günü: ${formatDateShort(irrigationResult.bestDay.date)} (Skor: ${irrigationResult.bestDay.suitabilityScore}/100)`
-                      : 'Sulama Ertelenebilir (Yağış Yeterli)'
+                  title={irrigationResult.title}
+                  message={
+                    chosenStage
+                      ? irrigationResult.summary
+                      : `${fieldStage.note} ${irrigationResult.summary}`
                   }
-                  message={irrigationResult.summary}
                 />
 
                 {/* Irrigation & Water Savings KPIs */}
@@ -677,8 +709,10 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                     subtitle={`ET₀: ${irrigationResult.fiveDayEt0TotalMm.toFixed(1)} mm • Yağış: ${irrigationResult.fiveDayRainTotalMm.toFixed(1)} mm`}
                     icon={<CloudRain className="h-5 w-5" />}
                     riskLevel={irrigationResult.urgencyLevel}
-                    riskLabel={`Kc ${irrigationResult.kcFactor}`}
+                    riskLabel={growthStage ? `Kc ${irrigationResult.kcFactor}` : 'Tarlada değil'}
                   />
+                  {!rainfed && (
+                  <>
                   <MetricCard
                     title="Sezonluk Su Tasarrufu"
                     value={`${formatCurrency(irrigationResult.seasonWaterSavedM3)}`}
@@ -698,20 +732,23 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                     riskLabel="%55 Randıman"
                   />
                   <MetricCard
-                    title="Akıllı Sulama Tüketimi"
-                    value={`${formatCurrency(irrigationResult.seasonSmartDripM3)}`}
+                    title={`Hava Tahminli ${METHOD_LABELS[irrigationMethod]}`}
+                    value={`${formatCurrency(irrigationResult.seasonSmartM3)}`}
                     unit="m³ / sezon"
-                    subtitle={`5 günlük: ${irrigationResult.fiveDaySmartDripM3.toFixed(0)} m³`}
+                    subtitle={`5 günlük: ${irrigationResult.fiveDaySmartM3.toFixed(0)} m³`}
                     icon={<CheckCircle2 className="h-5 w-5" />}
                     riskLevel="low"
-                    riskLabel="Hava Tahminli"
+                    riskLabel="Seçtiğiniz yöntem"
                   />
+                  </>
+                  )}
                 </div>
 
                 {/* Water Savings Visual Comparison Bar */}
+                {!rainfed && (
                 <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-800/50">
                   <div className="flex items-center justify-between text-xs font-semibold text-stone-800 dark:text-stone-200">
-                    <span>Salma Sulama vs. Akıllı Damla Sulama (Sezonluk Su Tüketimi)</span>
+                    <span>Sezonluk su tüketimi karşılaştırması</span>
                     <span className="text-emerald-700 dark:text-emerald-400">
                       +{formatCurrency(irrigationResult.seasonWaterSavedM3)} m³ Su Korundu
                     </span>
@@ -728,8 +765,8 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                     </div>
                     <div>
                       <div className="mb-1 flex justify-between text-stone-600 dark:text-stone-400">
-                        <span>Damla + Hava Tahminli Akıllı Sulama</span>
-                        <span>{formatCurrency(irrigationResult.seasonSmartDripM3)} m³</span>
+                        <span>Hava Tahminli {METHOD_LABELS[irrigationMethod]}</span>
+                        <span>{formatCurrency(irrigationResult.seasonSmartM3)} m³</span>
                       </div>
                       <div className="h-2.5 w-full rounded-full bg-stone-200 dark:bg-stone-700">
                         <div
@@ -738,7 +775,7 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                               10,
                               Math.min(
                                 100,
-                                (irrigationResult.seasonSmartDripM3 /
+                                (irrigationResult.seasonSmartM3 /
                                   Math.max(1, irrigationResult.seasonTraditionalFloodM3)) *
                                   100
                               )
@@ -751,10 +788,20 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                   </div>
                 </div>
 
+                )}
+
                 {/* 5-Day Irrigation Schedule Cards */}
                 <div>
                   <h4 className="mb-3 text-sm font-bold text-stone-900 dark:text-stone-100">
                     5 Günlük Buharlaşma & Sulama Uygunluk Analizi
+                    {irrigationResult.dailyPlan.length > 0 && (
+                      <span className="block text-sm font-normal text-stone-600 dark:text-stone-400">
+                        {formatDateRange(
+                          irrigationResult.dailyPlan[0].date,
+                          irrigationResult.dailyPlan[irrigationResult.dailyPlan.length - 1].date
+                        )}
+                      </span>
+                    )}
                   </h4>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                     {irrigationResult.dailyPlan.map((day) => (
@@ -766,15 +813,18 @@ export const FinanceIrrigationPanel: React.FC<FinanceIrrigationPanelProps> = ({
                             : 'border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900'
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                            {formatDateShort(day.date)}
-                          </span>
-                          {day.recommended ? (
+                        <div className="flex items-start justify-between gap-2 lg:flex-col">
+                          <p className="text-base font-bold leading-tight text-stone-900 dark:text-stone-100">
+                            {describeDay(day.date).date}
+                            <span className="mt-0.5 block text-xs font-normal text-stone-600 dark:text-stone-400">
+                              {relativeDay(day.date, today)}
+                            </span>
+                          </p>
+                          {!growthStage || rainfed ? null : day.recommended ? (
                             <RiskBadge level="low" label="Önerilen" size="sm" />
                           ) : (
                             <span className="text-xs font-medium text-stone-600 dark:text-stone-400">
-                              Skor: {day.suitabilityScore}
+                              Puan {day.suitabilityScore}
                             </span>
                           )}
                         </div>

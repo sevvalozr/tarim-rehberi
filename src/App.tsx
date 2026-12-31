@@ -633,8 +633,10 @@ export const App: React.FC = () => {
           }
         >
           <FinanceIrrigationPanel
+            key={demoProfile ? 'demo' : activeField.id}
             profile={profile}
             crops={CROPS}
+            planting={demoProfile ? undefined : activeField.planting}
             customEconomics={economics}
             onEconomicsChange={handleEconomicsChange}
           />

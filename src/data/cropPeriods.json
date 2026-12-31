@@ -634,6 +634,7 @@
    ]
   },
   "pamuk": {
+      "regional": true,
    "observed": {
     "Adana": [6, 17],
     "Adıyaman": [7, 17],

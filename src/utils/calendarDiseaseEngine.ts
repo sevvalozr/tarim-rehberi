@@ -95,13 +95,18 @@ export function evaluateWeatherShift(
     };
   }
 
+  // Ekimden önceki soğuk ekimi etkilemez; yağışta toprağın tava gelmesi için iki gün pay bırakılır.
   const frostDays = weather.daily.filter(
-    (day) => day.minTemp < crop.minTemp || day.minTemp <= 2
+    (day) =>
+      day.date >= plannedSowingDate &&
+      // Buğday, arpa gibi soğuğa dayanıklı ürünlerde sınır ürünün kendi eşiğidir.
+      (day.minTemp < crop.minTemp || (crop.minTemp >= 0 && day.minTemp <= 2))
   );
   const heavyRainDays = weather.daily.filter(
     (day) =>
-      day.precipitationSum >= 15 ||
-      (weather.totalPrecipitation7d >= 35 && day.precipitationSum >= 8)
+      day.date >= addDays(plannedSowingDate, -2) &&
+      (day.precipitationSum >= 15 ||
+      (weather.totalPrecipitation7d >= 35 && day.precipitationSum >= 8))
   );
 
   const hasFrost = frostDays.length > 0;
@@ -127,12 +132,7 @@ export function evaluateWeatherShift(
   ).sort();
 
   const lastBadDate = triggerDates[triggerDates.length - 1];
-  const firstForecastDate = weather.daily[0].date;
-  const rawOffsetFromForecast = Math.max(
-    3,
-    daysBetween(firstForecastDate, lastBadDate) + 1
-  );
-  const shiftDays = clamp(rawOffsetFromForecast, 3, 7);
+  const shiftDays = clamp(daysBetween(plannedSowingDate, lastBadDate) + 1, 3, 7);
   const recommendedDate = addDays(plannedSowingDate, shiftDays);
 
   let reasonType: WeatherScheduleShift['reasonType'] = 'frost';
@@ -487,7 +487,8 @@ export function evaluateDiseaseWarnings(
 
   // Kural 3: Kök Çürüklüğü / Çökerten (Aşırı Yağış & Soğuk Toprak)
   if (weather.totalPrecipitation7d >= 30 || maxDailyRain >= 15) {
-    const coldWet = weather.minTemp7d <= 15;
+    // 5°C altında bitki ve etmenler durgundur; asıl tehlike su göllenmesidir.
+    const coldWet = weather.minTemp7d <= 15 && avgTemp >= 5;
     warnings.push({
       id: 'root-rot-damping-off',
       name: 'Kök Çürüklüğü / Çökerten Riski',

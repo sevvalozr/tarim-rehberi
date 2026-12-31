@@ -1,17 +1,13 @@
 import type { Crop } from '@/types/crop';
 import type { FieldProfile } from '@/types/field';
-import { filterCropsByIrrigationMode, mapWaterSourceToIrrigationMode } from './waterFilter';
+import { isSuitableForField } from './suitability';
+import { mapWaterSourceToIrrigationMode } from './waterFilter';
 
-/** Tarla profiline pH, toprak tipi ve su kaynağı açısından uyan ürünlerle karar raporu üretir. */
+/** Tarla profiline pH, toprak tipi, su kaynağı ve il iklimi açısından uyan ürünlerle karar raporu üretir. */
 export function buildDecisionReport(profile: FieldProfile, crops: Crop[], now = new Date()) {
   const irrigationMode = mapWaterSourceToIrrigationMode(profile.waterSource);
-  const compatibleCrops = filterCropsByIrrigationMode(crops, irrigationMode)
-    .filter(
-      (crop) =>
-        profile.soilPh >= crop.phRange[0] &&
-        profile.soilPh <= crop.phRange[1] &&
-        crop.soilTypes.includes(profile.soilType)
-    )
+  const compatibleCrops = crops
+    .filter((crop) => isSuitableForField(crop, profile))
     .map((crop) => ({
       id: crop.id,
       name: crop.name,

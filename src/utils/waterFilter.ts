@@ -1,15 +1,15 @@
 import type { Crop } from '@/types/crop';
 import type { WaterSource } from '@/types/field';
 
-export type IrrigationMode = 'Tümü' | 'Kısıtlı Su' | 'Kuru Tarım' | 'Damla Sulama';
+export type IrrigationMode = 'Tümü' | 'Kısıtlı Su' | 'Kuru Tarım';
 
 export function mapWaterSourceToIrrigationMode(waterSource?: WaterSource): IrrigationMode {
   if (waterSource === 'Kısıtlı Su') return 'Kısıtlı Su';
   if (waterSource === 'Yağmura Dayalı (Kuru)') return 'Kuru Tarım';
-  if (waterSource === 'Damla Sulama') return 'Damla Sulama';
   return 'Tümü';
 }
 
+/** Damla sulama ürün elemez: domates, mısır ve pamuk gibi çok su isteyenler de damlayla yetiştirilir. */
 export function filterCropsByIrrigationMode(crops: Crop[], mode: IrrigationMode): Crop[] {
   if (mode === 'Tümü') return crops;
 
@@ -21,14 +21,7 @@ export function filterCropsByIrrigationMode(crops: Crop[], mode: IrrigationMode)
     );
   }
 
-  if (mode === 'Kısıtlı Su') {
-    return crops.filter(
-      (crop) =>
-        crop.waterFootprint !== 'Yüksek' &&
-        crop.droughtTolerance !== 'Düşük'
-    );
-  }
-
-  // Damla Sulama: düşük ve orta su tüketenler ile kontrollü sulamaya uygun ürünler
-  return crops.filter((crop) => crop.waterNeedM3PerDecare <= 550);
+  return crops.filter(
+    (crop) => crop.waterFootprint !== 'Yüksek' && crop.droughtTolerance !== 'Düşük'
+  );
 }

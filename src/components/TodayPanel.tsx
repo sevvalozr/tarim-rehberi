@@ -136,12 +136,16 @@ export const TodayPanel: React.FC<TodayPanelProps> = ({
   const now = new Date();
   const today = toLocalIsoDate(now);
   const crop = crops.find((item) => item.id === planting?.cropId);
-  const notices = useMemo(
-    () => (weather ? buildTodayNotices(weather, new Date(), crop) : []),
-    [weather, crop]
-  );
   const forecast = weather ? getTodayForecast(weather, now) : undefined;
   const task = crop && planting ? getFieldTask(crop, planting.sowingDate, now, profile.city) : null;
+  // "Ürünü koruyun" uyarısı yalnızca ürün tarladayken anlamlıdır.
+  const inField =
+    planting && planting.sowingDate <= today && (task?.state !== 'done' || crop?.id === 'yonca');
+  const cropInField = inField ? crop : undefined;
+  const notices = useMemo(
+    () => (weather ? buildTodayNotices(weather, new Date(), cropInField) : []),
+    [weather, cropInField]
+  );
 
   return (
     <section
